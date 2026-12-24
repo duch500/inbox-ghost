@@ -17,7 +17,10 @@ from inbox_inventory.core.errors import AppError, DraftMissing, GmailRefused
 from inbox_inventory.core.lock import exclusive
 
 TRIAL_LIMIT = 15
+# Zalecany limit dobowy i najwyższy, jaki można ustawić. Gmail dopuszcza 500 maili
+# na dobę, ale liczy też te, które użytkownik wysyła sam.
 DAILY_LIMIT = 40
+MAX_DAILY_LIMIT = 200
 PAUSE = (30, 90)
 UNLOCK_WORDS = ("WYSYŁAJ", "WYSYLAJ", "SEND")
 UNLOCKED = "sending_unlocked"
@@ -164,9 +167,26 @@ def unlock(db, word):
     store.set_setting(db, UNLOCKED, "1")
 
 
+def check_number(value, low, high):
+    """Zwraca liczbę całkowitą z zakresu albo zgłasza czytelny błąd."""
+    text = str(value).strip()
+    correct = type(value) in (int, str) and text.isascii() and text.isdigit() and len(text) <= 6
+    if not correct or not low <= int(text) <= high:
+        raise AppError("error.bad_number", min=low, max=high)
+    return int(text)
+
+
+def daily_limit(db):
+    """Limit dobowy wybrany przez użytkownika; uszkodzony zapis oznacza zalecany."""
+    try:
+        return check_number(store.get_setting(db, "daily_limit", str(DAILY_LIMIT)), 1, MAX_DAILY_LIMIT)
+    except AppError:
+        return DAILY_LIMIT
+
+
 def budget(db):
     """Ile pism można jeszcze wysłać w bieżącym oknie 24 godzin."""
-    return max(DAILY_LIMIT - store.sent_last_day(db), 0)
+    return max(daily_limit(db) - store.sent_last_day(db), 0)
 
 
 def send(job, limit=None):

@@ -68,7 +68,7 @@ Przegląd potwierdził 14 błędów. Wszystkie naprawiono, a błędy w Pythonie 
 - **Szkic, którego nie ma w Gmailu, nadal blokuje firmę i adres.** Użytkownik mógł go wysłać tam sam. Rozstrzyga człowiek: „Jednak wyszło” albo „Nie wyszło”.
 - **Ostatnia kontrola i zapis stanu są jedną operacją tuż przed wysłaniem szkicu.** Zmiana decyzji, adresu lub blokady w trakcie rozmowy z Gmailem zatrzymuje pismo.
 - **Szkic pamięta skrót treści.** Po zmianie podpisu, języka lub zakresu stary szkic nie wyjdzie. Poprawki zrobione w Gmailu nadal działają.
-- **Limit 40 liczy też pisma otwarte ręcznie i te o nieznanym wyniku.**
+- **Limit dobowy liczy też pisma otwarte ręcznie i te o nieznanym wyniku.**
 - **Strona firmy nie może zatrzymać programu**: ograniczone wzorce, 1 MB i 30 sekund na firmową stronę.
 
 Świadomie zostaje: ciasteczka przeglądarki nie rozróżniają portów, więc wrogi program działający już na tym komputerze mógłby poznać ciasteczko okna. Taki program i tak ma dostęp do plików użytkownika (zobacz `SECURITY.md`).
@@ -78,3 +78,7 @@ Przegląd potwierdził 14 błędów. Wszystkie naprawiono, a błędy w Pythonie 
 **Podpowiedzi są w zwykłym oknie, a nie w osobnym kreatorze.** Nowa osoba widzi jedną bieżącą czynność i jeden główny przycisk, a przy setkach firm nadal ma pełną listę. Podpowiedzi można ukryć.
 
 **Stan podpowiedzi wynika z danych.** Odhaczenia nie są osobno zapisywane, więc zawsze zgadzają się z tym, co naprawdę zrobiono. Czynności, których program nie może sprawdzić, nie mają odhaczenia.
+
+**Limit dobowy od 1 do 200, zalecany 40.** Gmail pozwala na 500 maili na dobę, razem ze zwykłą pocztą użytkownika (support.google.com/mail/answer/22839). 200 zostawia zapas, a powyżej 40 okno ostrzega i prosi o potwierdzenie.
+
+**Dane z okna są sprawdzane dwa razy:** w przeglądarce, żeby szybko podpowiedzieć poprawkę, i w programie, który nie ufa przeglądarce. Lista pól, ich typów i długości jest w `window/api.py`.

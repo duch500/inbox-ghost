@@ -99,7 +99,7 @@ Good to know:
 - Google shows a "Google hasn't verified this app" screen. This is normal, because it is your own app.
 - After 7 days you need to log in again. The "Log in again" button is enough.
 - Before any real sending, the program sends you a test and creates trial drafts. Read them in Gmail, but do not send them from there.
-- The program sends at most 40 letters a day, with pauses.
+- The program sends at most 40 letters in 24 hours, with pauses. You can change this with "Change limit", but above 40 Google is more likely to block your sending for a day.
 
 When you finish, choose Settings > "Disconnect Gmail".
 
@@ -108,7 +108,7 @@ When you finish, choose Settings > "Disconnect Gmail".
 | What you see | What to do |
 |---|---|
 | "Python 3.11 or newer is needed" | Install Python (section 1), then start the program again. |
-| "There are no emails in this file" | Unpack the downloaded archive and choose the `.mbox` file, not the `.zip`. |
+| "There are no emails in this file" or "This is a packed archive" | Unpack the downloaded archive and choose the `.mbox` file, not the `.zip`. |
 | "The program is not running" | The black window was closed. Start the program again; your decisions are saved. |
 | "The login has expired" | Step 4 > "Log in again". |
 | "Gmail refused (code 429)" | This is Gmail's daily limit. Try again tomorrow. |
@@ -122,7 +122,7 @@ When you finish, choose Settings > "Disconnect Gmail".
 
 **Will it find every company?** No. It looks at email subjects and a few other details, so it will miss some.
 
-**How does it know the companies' addresses?** From the public [Datenanfragen](https://github.com/datenanfragen/data) database. If you allow it, it also searches company websites. You can enter an address yourself.
+**How does it know the companies' addresses?** From the public [Datenanfragen](https://github.com/datenanfragen/data) database. If an address is missing, you can enter it yourself or allow the program to look for it in the privacy policy on the company's website. The company then sees an ordinary visit from your internet connection, but not your name or email.
 
 **Does it work offline?** Loading mail and deciding do. Sending and searching for addresses need the internet. [Exact list of connections](docs/ADVANCED.md#when-and-where-the-program-connects).
 

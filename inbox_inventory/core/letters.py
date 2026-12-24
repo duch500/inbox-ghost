@@ -29,7 +29,9 @@ ADDRESS = re.compile(
     r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
     r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+"
 )
-CONTROL = re.compile(r"[\x00-\x1f\x7f\u2028\u2029]")
+# Znaki sterujące, niewidoczne znaki odwracające kierunek tekstu i połówki par UTF-16.
+CONTROL = re.compile(
+    r"[\x00-\x1f\x7f-\x9f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff\ud800-\udfff]")
 # [[...]]: fragment rozszerzający wniosek. Pismo zawężone go pomija.
 EXTENSION = re.compile(r"\[\[(.*?)\]\]", re.S)
 # Adres lub link w zawężeniu to znak, że wkleiła się polityka prywatności.

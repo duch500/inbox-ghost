@@ -160,7 +160,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, self.server.api.call(name, data))
         except AppError as error:
             self._json(409, {"code": error.code, "params": error.params})
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
             self._json(400, {"code": "error.bad_value", "params": {}})
         except Exception as error:
             self._json(500, {"code": "error.unexpected", "params": {"reason": type(error).__name__}})

@@ -14,6 +14,7 @@ const WIZARD_LINKS = {
   6: `${GOOGLE}/auth/scopes`,
   7: `${GOOGLE}/auth/clients`,
 };
+const MAX_MBOX = 200 * 1024 ** 3;
 const SCOPE = "https://www.googleapis.com/auth/gmail.compose";
 
 let texts = {};
@@ -95,6 +96,11 @@ async function request(path, body, type) {
   try {
     response = await fetch(path, { method: "POST", body, headers: { "Content-Type": type, "X-CSRF": csrf } });
   } catch {
+    // Program przerywa czytanie złego pliku, a przeglądarka widzi to jako zerwane połączenie.
+    if (path === "/import") {
+      const now = await api("job");
+      if (now.name === "import" && now.error) throw now.error;
+    }
     turnOff("app.off");
     throw { code: "app.off" };
   }
@@ -160,6 +166,16 @@ function openDialog(title, ...content) {
 }
 
 const closeDialog = () => byId("dialog").close();
+
+// Zwraca liczbę całkowitą z pola albo null i pokazuje, co poprawić.
+function wholeNumber(input, min, max) {
+  const value = input.value.trim();
+  const number = Number(value);
+  if (/^\d{1,6}$/.test(value) && number >= min && number <= max) return number;
+  say(t("error.bad_number", { min, max }));
+  input.focus();
+  return null;
+}
 
 function buttons(...items) {
   return el("div", { class: "row end" }, button(t("ui.cancel"), closeDialog), items);
@@ -479,6 +495,15 @@ async function saveEmail(email) {
   }
 }
 
+// Zatrzymuje zły plik od razu, bez wysyłania go do programu. Program sprawdza go jeszcze raz.
+async function fileProblem(file) {
+  if (file.size > MAX_MBOX) return "error.file_too_big";
+  const start = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
+  const signature = String.fromCharCode(...start.slice(0, 4));
+  if (/\.(zip|tgz|gz|7z|rar)$/i.test(file.name) || /^(PK|\x1f\x8b|7z\xbc\xaf|Rar!)/.test(signature)) return "error.archive_file";
+  return !start.length || start.includes(0) ? "error.not_mbox" : null;
+}
+
 async function loadFile(email, file, start, bar, note) {
   if (email) {
     try {
@@ -488,6 +513,11 @@ async function loadFile(email, file, start, bar, note) {
     }
   }
   if (!file) return say(t("load.choose"));
+  const problem = await fileProblem(file);
+  if (problem) {
+    note.textContent = t(problem);
+    return;
+  }
   start.disabled = true;
   bar.hidden = false;
   const timer = setInterval(async () => {
@@ -756,6 +786,7 @@ function identityForm(done = () => {}) {
 function lookupCard() {
   const allowed = state.settings.web_lookup === "1";
   return el("section", { class: "card" }, el("h3", {}, t("lookup.title")),
+    el("p", {}, t("lookup.explain")), el("p", {}, t("lookup.privacy")),
     el("label", {}, el("input", { type: "checkbox", checked: allowed, "data-key": "consent",
       onchange: (event) => act("settings", { web_lookup: event.target.checked ? "1" : "" }) }), t("lookup.consent")),
     el("p", {}, button(t("lookup.start", { count: state.lookup_count }), () => runJob("lookup"),
@@ -889,7 +920,8 @@ function viewSend() {
   return [
     heading("send.title"),
     guideSend(ready, waiting),
-    el("p", { class: "lead" }, t("send.ready", { count: ready.length, budget: state.budget })),
+    el("div", { class: "row" }, el("span", {}, t("send.ready", { count: ready.length, budget: state.budget, limit: state.daily_limit })),
+      button(t("limit.change"), openLimit, { "data-key": "limit-change" })),
     el("div", { class: "row", role: "group", "aria-label": t("send.mode") }, el("strong", {}, t("send.mode")),
       ["gmail", "simple"].map((key) => button(t(`send.mode_${key}`), () => act("settings", { mode: key }),
         { "aria-pressed": String(mode === key), "data-key": `mode-${key}` }))),
@@ -900,8 +932,22 @@ function viewSend() {
   ];
 }
 
+function openLimit() {
+  const range = { safe: state.safe_limit, max: state.max_limit };
+  const input = el("input", { type: "number", min: 1, max: range.max, step: 1, value: state.daily_limit, "data-key": "daily-limit" });
+  const save = async (count) => { if (await act("settings", { daily_limit: String(count) }, t("ui.saved"))) closeDialog(); };
+  openDialog(t("limit.title"), el("p", {}, t("limit.text", range)), field(t("limit.title"), input),
+    el("p", { class: "notice" }, t("limit.warning", range)),
+    buttons(button(t("ui.save"), () => {
+      const count = wholeNumber(input, 1, range.max);
+      if (count === null) return;
+      if (count <= range.safe) save(count);
+      else confirmDialog(t("limit.title"), t("limit.warning", range), t("limit.accept", { count }), () => save(count), true);
+    }, { class: "main", "data-key": "limit-save" })));
+}
+
 function gmailCard(ready) {
-  const limit = el("input", { type: "number", min: 1, max: 40, value: Math.min(5, state.budget || 1), "data-key": "limit" });
+  const limit = el("input", { type: "number", min: 1, max: state.max_limit, step: 1, value: Math.min(5, state.budget || 1), "data-key": "limit" });
   const word = el("input", { "data-key": "word", autocomplete: "off", "aria-label": t("send.unlock_word") });
   const tested = state.settings.email && state.settings.full_name;
   const busy = job.running;
@@ -925,7 +971,9 @@ function gmailCard(ready) {
     stage("go", null, el("p", {}, t("send.go_text")),
       el("div", { class: "row" }, el("label", {}, t("send.how_many"), limit),
         button(t("send.go_button"), () => {
-          const count = Math.min(Number(limit.value) || 1, ready.length, state.budget);
+          const wanted = wholeNumber(limit, 1, state.max_limit);
+          if (wanted === null) return;
+          const count = Math.min(wanted, ready.length, state.budget);
           confirmDialog(t("send.go"), t("send.confirm", { count }), t("send.go_button"), () => runJob("send", { limit: count }));
         }, { class: "main", "data-key": "send",
           disabled: !gmail.connected || !state.unlocked || !ready.length || !state.budget || busy }))));
@@ -1035,7 +1083,9 @@ function openWizard(number) {
   const content = [el("p", {}, t(`wizard.${number}`, params))];
   if (WIZARD_LINKS[number]) content.push(el("p", {}, link(t("wizard.open"), WIZARD_LINKS[number], { class: "button" })));
   if (number === 1 && !state.settings.email) content.push(identityForm(() => openWizard(2)));
-  if (number === 6) content.push(el("pre", {}, SCOPE), button(t("ui.copy"), () => copy(SCOPE)));
+  if (number === 6) {
+    content.push(el("pre", {}, SCOPE), button(t("ui.copy"), () => copy(SCOPE)), el("p", { class: "muted" }, t("wizard.6b")));
+  }
   if (number === 8) content.push(clientFile(next));
   if (number === 9) content.push(el("p", {}, t("wizard.9b")));
   openDialog(t("wizard.title", { step: number, total }), content,

@@ -61,6 +61,19 @@ class SendTest(CoreCase):
         self.assertEqual(self.send(gmail), 0)
         self.assertEqual(len(gmail.mail), 39)
 
+    def test_user_can_change_daily_limit(self):
+        for number in range(12):
+            self.add(f"f{number}.example")
+        self.unlock()
+        store.set_setting(self.db, "daily_limit", "3")
+        gmail = FakeGmail()
+        self.assertEqual((self.send(gmail), self.send(gmail)), (3, 0))
+        store.set_setting(self.db, "daily_limit", "5")
+        self.assertEqual(self.send(gmail), 2)
+        for broken in ("0", "-1", "999", "x", ""):  # uszkodzony zapis nie znosi limitu
+            store.set_setting(self.db, "daily_limit", broken)
+            self.assertEqual(sending.daily_limit(self.db), 40)
+
     def test_run_limit_and_trial_drafts_first(self):
         self.add("z1.example")
         self.add("z2.example")

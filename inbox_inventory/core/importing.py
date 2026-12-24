@@ -19,6 +19,10 @@ STATUS_CODES = {
     aggregate.MARKETING: "marketing",
     aggregate.DELETED: "deleted",
 }
+# Początki plików, które łatwo pomylić z MBOX: zip, gzip, 7z, rar.
+ARCHIVES = (b"PK\x03\x04", b"PK\x05\x06", b"\x1f\x8b", b"7z\xbc\xaf\x27\x1c", b"Rar!")
+# Tyle bajtów czytamy w poszukiwaniu pierwszej wiadomości.
+SEARCH_BYTES = 10_000_000
 CYCLE_CODES = {"miesięczny": "monthly", "roczny": "yearly", "nieregularny": "irregular"}
 
 
@@ -32,7 +36,7 @@ def import_stream(db, stream, my_address="", moment=None):
     stats = ReadStats()
     inventory = aggregate.Inventory(rules, moment or datetime.now(timezone.utc))
     own = [my_address] if my_address else []
-    for message in read_stream(stream, stats):
+    for message in read_stream(_CheckedStream(stream), stats):
         if not is_own_message(message, own):
             inventory.add(message, classify(message, rules))
     if stats.messages == 0:
@@ -45,6 +49,29 @@ def import_stream(db, stream, my_address="", moment=None):
         "new": new,
         "errors": stats.decode_errors + stats.date_errors,
     }
+
+
+class _CheckedStream:
+    """Przerywa czytanie, gdy plik na pewno nie jest skrzynką MBOX.
+
+    Bez tego wielki plik innego typu byłby czytany do końca.
+    """
+
+    def __init__(self, stream):
+        self._stream, self._read, self._found = stream, 0, False
+
+    def readline(self, limit):
+        """Zwraca kawałek linii, jak zwykły plik."""
+        chunk = self._stream.readline(limit)
+        if self._found:
+            return chunk
+        if self._read == 0 and chunk.startswith(ARCHIVES):
+            raise AppError("error.archive_file")
+        self._read += len(chunk)
+        self._found = chunk.startswith(b"From ")
+        if not self._found and (b"\0" in chunk or self._read > SEARCH_BYTES):
+            raise AppError("error.not_mbox")
+        return chunk
 
 
 def _save(db, accounts, rules):

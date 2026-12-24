@@ -35,6 +35,7 @@ The same blocks, limits and history apply as in the window. `inbox-ghost --help`
 | `find --allow` | searches company websites; `--allow` permits the connections |
 | `send` | shows the queue and sends nothing |
 | `send --really --limit 5` | `--really` really sends, `--limit` caps the number of letters |
+| `set daily_limit 30` | changes the 24-hour limit of letters (1-200, recommended 40) |
 | `delete-data --yes` | deletes the data; `--yes` confirms |
 
 ## When and where the program connects

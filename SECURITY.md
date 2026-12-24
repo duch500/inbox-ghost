@@ -15,7 +15,7 @@ Użyj prywatnego zgłoszenia: karta **Security** repozytorium, przycisk **Report
 - **Okno.** Serwer działa tylko na `127.0.0.1`, na losowym porcie. Wymaga jednorazowego linku, ciasteczka sesji, nagłówka CSRF oraz zgodnych nagłówków `Host` i `Origin`. Strona ma ścisłe CSP i nie pobiera niczego z zewnątrz.
 - **Teksty z maili.** Są traktowane jak niezaufane: w oknie trafiają tylko do zwykłego tekstu, w pismach nie mogą dopisać nagłówków, a w CSV nie stają się formułami.
 - **Strony firm.** Program łączy się tylko przez https, tylko z publicznymi adresami i dokładnie z tym adresem IP, który sprawdził.
-- **Wysyłka.** Człowiek zatwierdza każdy adres. Są: próba, odblokowanie, limit 40 pism na 24 godziny, blokada dwóch procesów i ochrona przed drugim pismem.
+- **Wysyłka.** Człowiek zatwierdza każdy adres. Są: próba, odblokowanie, limit pism na 24 godziny (domyślnie 40), blokada dwóch procesów i ochrona przed drugim pismem.
 
 ### Czego program nie chroni
 
@@ -36,7 +36,7 @@ Use a private report: the repository's **Security** tab, **Report a vulnerabilit
 - **Window.** The server listens only on `127.0.0.1`, on a random port. It requires a one-time link, a session cookie, a CSRF header and matching `Host` and `Origin` headers. The page has a strict CSP and loads nothing from outside.
 - **Text from emails.** It is treated as untrusted: shown only as plain text in the window, unable to add headers to letters, and never a formula in CSV.
 - **Company websites.** The program connects only over https, only to public addresses, and exactly to the IP address it checked.
-- **Sending.** A person approves every address. There is a trial, an unlock step, a limit of 40 letters in 24 hours, a lock against two processes and protection against a second letter.
+- **Sending.** A person approves every address. There is a trial, an unlock step, a 24-hour limit of letters (40 by default), a lock against two processes and protection against a second letter.
 
 ### What it does not protect against
 

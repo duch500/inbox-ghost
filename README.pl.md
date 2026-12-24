@@ -99,7 +99,7 @@ Warto wiedzieć:
 - Google pokaże ekran „Google nie zweryfikowało tej aplikacji”. To normalne, bo to Twoja własna aplikacja.
 - Po 7 dniach trzeba zalogować się ponownie. Wystarczy przycisk „Zaloguj ponownie”.
 - Przed prawdziwą wysyłką program wyśle test do Ciebie i utworzy próbne szkice. Przeczytaj je w Gmailu, ale nie wysyłaj ich stamtąd.
-- Program wysyła najwyżej 40 pism na dobę, z przerwami.
+- Program wysyła najwyżej 40 pism na 24 godziny, z przerwami. Zmienisz to przyciskiem „Zmień limit”, ale powyżej 40 rośnie ryzyko, że Google na dobę zablokuje Ci wysyłanie.
 
 Gdy skończysz, wybierz Ustawienia > „Odłącz Gmaila”.
 
@@ -108,7 +108,7 @@ Gdy skończysz, wybierz Ustawienia > „Odłącz Gmaila”.
 | Co widzisz | Co zrobić |
 |---|---|
 | „Potrzebny jest Python 3.11 lub nowszy” | Zainstaluj Pythona (punkt 1), a potem uruchom program ponownie. |
-| „W pliku nie ma maili” | Rozpakuj pobrane archiwum i wybierz plik `.mbox`, a nie `.zip`. |
+| „W pliku nie ma maili” albo „To jest spakowane archiwum” | Rozpakuj pobrane archiwum i wybierz plik `.mbox`, a nie `.zip`. |
 | „Program jest wyłączony” | Czarne okno zostało zamknięte. Uruchom program ponownie, Twoje decyzje są zapisane. |
 | „Logowanie wygasło” | Krok 4 > „Zaloguj ponownie”. |
 | „Gmail odmówił (kod 429)” | To dzienny limit Gmaila. Spróbuj jutro. |
@@ -122,7 +122,7 @@ Gdy skończysz, wybierz Ustawienia > „Odłącz Gmaila”.
 
 **Czy znajdzie wszystkie firmy?** Nie. Ocenia tematy maili i kilka innych informacji, więc część pominie.
 
-**Skąd zna adresy firm?** Z publicznej bazy [Datenanfragen](https://github.com/datenanfragen/data). Jeśli pozwolisz, poszuka też na stronach firm. Adres możesz wpisać samodzielnie.
+**Skąd zna adresy firm?** Z publicznej bazy [Datenanfragen](https://github.com/datenanfragen/data). Gdy adresu brakuje, możesz go wpisać albo pozwolić programowi poszukać go w polityce prywatności na stronie firmy. Firma widzi wtedy zwykłą wizytę z Twojego łącza, ale nie Twoje imię ani e-mail.
 
 **Czy działa bez internetu?** Wczytywanie poczty i decyzje tak. Internet jest potrzebny do wysyłania i szukania adresów. [Dokładna lista połączeń](docs/ADVANCED.pl.md#kiedy-i-z-czym-program-się-łączy).
 

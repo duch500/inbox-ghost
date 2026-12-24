@@ -35,6 +35,7 @@ Obowiązują te same blokady, limity i historia co w oknie. `inbox-ghost --help`
 | `find --allow` | szuka adresów na stronach firm; `--allow` to zgoda na połączenia |
 | `send` | pokazuje kolejkę i nic nie wysyła |
 | `send --really --limit 5` | `--really` naprawdę wysyła, `--limit` ogranicza liczbę pism |
+| `set daily_limit 30` | zmienia limit pism na 24 godziny (1-200, zalecane 40) |
 | `delete-data --yes` | usuwa dane; `--yes` potwierdza |
 
 ## Kiedy i z czym program się łączy

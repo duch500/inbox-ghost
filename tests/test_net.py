@@ -388,7 +388,10 @@ class LoginTest(GoogleCase):
         good = {"installed": {"client_id": CLIENT[0], "client_secret": CLIENT[1],
                               "token_uri": "https://obcy.test/token"}}
         self.assertEqual(google.read_client_file(json.dumps(good)), CLIENT)
-        bad = ["", "[]", "{}", '{"installed": 1}', '{"installed": {"client_id": "x"}}',
+        bad = ["[" * 15_000, " " * 30_000 + json.dumps(good),
+               json.dumps({"installed": {"client_id": "a b\n" + CLIENT[0], "client_secret": "s"}}),
+               json.dumps({"installed": {"client_id": CLIENT[0], "client_secret": "s&x=1"}}),
+               "", "[]", "{}", '{"installed": 1}', '{"installed": {"client_id": "x"}}',
                json.dumps({"installed": {"client_id": "x.test", "client_secret": "s"}})]
         for text in bad:
             with self.subTest(text), self.assertRaises(AppError) as error:

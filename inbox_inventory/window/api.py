@@ -8,7 +8,7 @@ from inbox_inventory.core import cases, companies, importing, letters, paths, se
 from inbox_inventory.core.errors import AppError
 
 SETTINGS = ("email", "full_name", "letter_language", "language", "theme", "web_lookup", "mode",
-            "welcome", "guide")
+            "welcome", "guide", "daily_limit")
 CHOICES = {
     "letter_language": ("auto", "pl", "en"),
     "language": ("pl", "en"),
@@ -19,6 +19,39 @@ CHOICES = {
     "guide": ("", "off"),
 }
 LOG_LIMIT = 200
+# Największa skrzynka, jaką przyjmujemy. Plik jest czytany w locie, bez kopii.
+MAX_MBOX = 200 * 1024 ** 3
+# Jedyne pola, jakie przyjmuje okno, z typem i największą długością.
+TEXT_FIELDS = {"domain": 253, "channel": 20, "email": 254, "url": 2000, "how": 20, "kind": 20,
+               "what": 20, "word": 50, "text": 20_000}
+FLAGS = ("batch", "add")
+MAX_ITEMS = 100_000
+
+
+def check_fields(data):
+    """Sprawdza typy i rozmiary danych z okna, zanim trafią do programu."""
+    for name, value in data.items():
+        if name in TEXT_FIELDS:
+            correct = isinstance(value, str) and len(value) <= TEXT_FIELDS[name]
+        elif name in FLAGS:
+            correct = isinstance(value, bool)
+        elif name == "domains":
+            correct = isinstance(value, list) and _short_texts(value)
+        elif name in ("changes", "addresses"):
+            correct = isinstance(value, dict) and _short_texts([*value, *value.values()])
+        elif name == "options":
+            correct = isinstance(value, dict) and all(
+                isinstance(item, (str, bool)) for item in value.values())
+        else:
+            correct = name == "limit"  # Liczbę sprawdza sending.check_number.
+        if not correct:
+            raise AppError("error.bad_value")
+
+
+def _short_texts(items):
+    """Sprawdza, czy to rozsądnie długa lista krótkich tekstów."""
+    return len(items) <= MAX_ITEMS and all(
+        isinstance(item, str) and len(item) <= 254 for item in items)
 
 
 class Background:
@@ -106,6 +139,8 @@ class Api:
         }
         if name not in actions:
             raise AppError("error.bad_value")
+        if name != "settings":  # Ustawienia mają własną listę nazw i wartości.
+            check_fields(data)
         return actions[name](data)
 
     def _db(self):
@@ -126,6 +161,9 @@ class Api:
                 "protected": [r[0] for r in db.execute("SELECT domain FROM protected ORDER BY 1")],
                 "unlocked": sending.is_unlocked(db),
                 "budget": sending.budget(db),
+                "daily_limit": sending.daily_limit(db),
+                "safe_limit": sending.DAILY_LIMIT,
+                "max_limit": sending.MAX_DAILY_LIMIT,
                 "trial_room": sending.trial_room(db),
                 "trials": db.execute(
                     "SELECT COUNT(*) FROM letters WHERE trial = 1 AND draft_id <> ''"
@@ -196,12 +234,16 @@ class Api:
         """Zapisuje ustawienia po sprawdzeniu wartości."""
         with self._db() as db:
             for name, value in data.items():
-                value = str(value).strip()[:200]
-                if name not in SETTINGS or value not in CHOICES.get(name, (value,)):
+                if name not in SETTINGS or not isinstance(value, str) or len(value) > 200:
+                    raise AppError("error.bad_value")
+                value = value.strip()
+                if value not in CHOICES.get(name, (value,)):
                     raise AppError("error.bad_value")
                 letters.check_line(value)
                 if name == "email" and not letters.is_address(value):
                     raise AppError("error.bad_address")
+                if name == "daily_limit":
+                    value = str(sending.check_number(value, 1, sending.MAX_DAILY_LIMIT))
                 store.set_setting(db, name, value)
         return {}
 
@@ -259,6 +301,8 @@ class Api:
 
     def import_mbox(self, stream, size):
         """Analizuje MBOX prosto ze strumienia. Nie zapisuje kopii pliku."""
+        if size > MAX_MBOX:
+            raise AppError("error.file_too_big")
         self.job.begin("import", size)
 
         def action():
@@ -363,9 +407,7 @@ class Api:
 
     def send(self, data):
         """Rozpoczyna wysyłkę."""
-        limit = data.get("limit")
-        if type(limit) is not int or limit < 1:
-            raise AppError("error.bad_value")
+        limit = sending.check_number(data.get("limit"), 1, sending.MAX_DAILY_LIMIT)
         return self._gmail_job("send", lambda job: sending.send(job, limit))
 
     def remind(self, _data):

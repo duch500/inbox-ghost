@@ -6,6 +6,7 @@ Program nie czyta skrzynki. Każdy użytkownik ma własnego klienta OAuth.
 import base64
 import hashlib
 import json
+import re
 import secrets
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -21,6 +22,10 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 API = "https://gmail.googleapis.com/gmail/v1/users/me"
 LOGIN_TIMEOUT = 300
+# Prawdziwy plik ma ok. 500 znaków.
+MAX_CLIENT_FILE = 20_000
+CLIENT_ID = re.compile(r"[A-Za-z0-9._-]{1,200}\.apps\.googleusercontent\.com")
+CLIENT_SECRET = re.compile(r"[A-Za-z0-9._~-]{1,200}")
 CLOSE_TAB = (
     "<!doctype html><meta charset=utf-8><title>inbox-ghost</title>"
     "<p>Gotowe. Wróć do okna programu. / Done. Return to the program window.</p>"
@@ -32,17 +37,19 @@ def read_client_file(text):
 
     Adresy z pliku pomijamy: podmieniony plik mógłby wskazać obcy serwer.
     """
+    if len(text) > MAX_CLIENT_FILE:
+        raise AppError("error.client_file")
     try:
         data = json.loads(text)
         if "web" in data:
             raise AppError("error.client_web")
         client = data["installed"]
         client_id, secret = client["client_id"], client["client_secret"]
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, RecursionError):
         raise AppError("error.client_file") from None
-    if not (isinstance(client_id, str) and isinstance(secret, str) and secret):
+    if not (isinstance(client_id, str) and isinstance(secret, str)):
         raise AppError("error.client_file")
-    if not client_id.endswith(".apps.googleusercontent.com") or len(client_id + secret) > 400:
+    if not CLIENT_ID.fullmatch(client_id) or not CLIENT_SECRET.fullmatch(secret):
         raise AppError("error.client_file")
     return client_id, secret
 

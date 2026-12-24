@@ -7,13 +7,13 @@ blokady, limity i historia.
 import argparse
 import sys
 import time
-from pathlib import Path
 
 from inbox_inventory import demo
 from inbox_inventory.core import cases, companies, importing, sending, store
 from inbox_inventory.core.errors import AppError
 from inbox_inventory.core.paths import default_paths, delete_all
 from inbox_inventory.core.texts import all_texts, text
+from inbox_inventory.net import google
 from inbox_inventory.net import services as network
 from inbox_inventory.window.api import SETTINGS, Api
 from inbox_inventory.window.server import Window
@@ -97,7 +97,7 @@ def status(session, db):
     rows = db.execute("SELECT * FROM companies ORDER BY domain").fetchall()
     unlocked = "cli.unlocked" if sending.is_unlocked(db) else "cli.locked"
     session.say("cli.status", companies=len(rows), ready=len(sending.queue(db, session.base)),
-                budget=sending.budget(db), unlocked=text(unlocked, session.language))
+                budget=sending.budget(db), limit=sending.daily_limit(db), unlocked=text(unlocked, session.language))
     if not session.args.list:
         return
     for row in rows:
@@ -179,8 +179,9 @@ def update_base(session, _db):
 def login(session, _db):
     """Loguje do Google plikiem klienta albo zapisanym klientem."""
     if session.args.file:
-        content = Path(session.args.file).read_text(encoding="utf-8")
-        client = session.services.read_client(content)
+        with open(session.args.file, "rb") as file:
+            content = file.read(google.MAX_CLIENT_FILE + 1)
+        client = session.services.read_client(content.decode("utf-8", "replace"))
     else:
         client = session.services.saved_client()
     if client is None:
@@ -216,7 +217,7 @@ def send(session, db):
     if session.args.really:
         sending.send(session.job(db), session.args.limit)
         return
-    room = min(sending.budget(db), session.args.limit or sending.DAILY_LIMIT)
+    room = min(sending.budget(db), session.args.limit or sending.MAX_DAILY_LIMIT)
     for row in sending.queue(db, session.base)[:room]:
         address_now = store.contact(db, row["domain"])["email"]
         session.say("cli.would_send", domain=row["domain"], address=address_now)

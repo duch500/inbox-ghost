@@ -1,6 +1,7 @@
 """Lokalny serwer: kto może z nim rozmawiać i co dostaje."""
 
 import http.client
+import io
 import json
 import threading
 import time
@@ -8,7 +9,8 @@ import unittest
 from datetime import datetime, timezone
 
 from core_helpers import ME, NAME, CoreCase, FakeGmail
-from inbox_inventory.core import sending
+from inbox_inventory.core import sending, store
+from inbox_inventory.core.errors import AppError
 from inbox_inventory.net.services import Services
 from inbox_inventory.window.api import Api
 from inbox_inventory.window.server import Window
@@ -174,6 +176,72 @@ class FlowTest(WindowCase):
             with self.subTest(data):
                 self.assertEqual(self.post("settings", data)[0], 409)
         self.assertFalse(sending.is_unlocked(self.db))
+
+    def test_wrong_types_are_refused_without_server_error(self):
+        self.add("a.test")
+        values = [None, True, -1, 1.5, 10**30, [], ["a"], [[]], {}, {"a": 1}, "\ud800", "x" * 30_000,
+                  "a\nb", "'; DROP TABLE companies;--", float("inf")]
+        for value in values:
+            requests = [
+                ("decide", {"changes": value}), ("decide", {"changes": {"a.test": value}}),
+                ("contact", {"domain": value, "channel": "email", "email": "x@a.test"}),
+                ("contact", {"domain": "a.test", "channel": "email", "email": value}),
+                ("contact", {"domain": "a.test", "channel": "form", "url": value}),
+                ("options", {"domain": "a.test", "options": {"todo_done": [value]}}),
+                ("options", {"domain": "a.test", "options": {"scope": [value]}}),
+                ("settings", {"full_name": [value]}), ("send", {"limit": value}),
+                ("approve", {"addresses": value, "batch": True}),
+                ("approve", {"addresses": {}, "batch": [value]}), ("unapprove", {"domains": [value]}),
+                ("preview", {"domain": value}), ("open", {"domain": value, "how": "copy"}),
+                ("mark", {"domain": "a.test", "what": value}), ("client_file", {"text": [value]}),
+                ("protect", {"domain": value, "add": True}), ("lookup", {"nieznane": value}),
+            ]
+            for name, data in requests:
+                with self.subTest(name=name, value=str(value)[:20]):
+                    status, _ = self.post(name, data)
+                    if status == 200:  # cofnięcie zatwierdzenia nieistniejącej firmy nic nie robi
+                        self.assertIn(name, ("unapprove", "decide", "approve"))
+                    else:
+                        self.assertIn(status, (400, 409))
+        self.assertEqual(store.contact(self.db, "a.test")["email"], "iod@a.test")
+        self.assertEqual(store.company(self.db, "a.test")["scope"], "")
+
+    def test_deeply_nested_json(self):
+        body = "[" * 200_000
+        self.assertEqual(self.request("POST", "/api/state", body, **self.good_headers())[0], 400)
+
+    def test_hidden_characters_are_refused(self):
+        self.add("a.test")
+        for char in "\x00\n\x85\u200b\u202e\u2066\ufeff":
+            with self.subTest(char=repr(char)):
+                self.assertEqual(self.post("settings", {"full_name": f"Jan{char}X"})[0], 409)
+                self.assertEqual(
+                    self.post("options", {"domain": "a.test", "options": {"brands": f"A{char}B"}})[0], 409)
+
+    def test_daily_limit_setting(self):
+        self.ok("settings", {"daily_limit": "60"})
+        self.assertEqual((self.ok("state")["daily_limit"], self.ok("state")["budget"]), (60, 60))
+        for value in ("0", "-5", "201", "4.5", "1e2", "", "x", "٤٠", "9" * 30):
+            with self.subTest(value):
+                status, result = self.post("settings", {"daily_limit": value})
+                self.assertEqual((status, result["code"]), (409, "error.bad_number"))
+        self.assertEqual(self.ok("state")["daily_limit"], 60)
+        for value in (0, 201, "abc", True):
+            self.assertEqual(self.post("send", {"limit": value})[0], 409)
+
+    def test_wrong_files_are_refused_early(self):
+        files = {"error.archive_file": b"PK\x03\x04" + b"x" * 100, "error.not_mbox": b"\0" * 100}
+        for code, start in files.items():
+            stream = io.BytesIO(start + b"x" * 30_000_000)
+            result = self.api.import_mbox(stream, 30_000_104)
+            self.assertEqual(result["error"]["code"], code)
+            self.assertLess(stream.tell(), 200_000)  # reszty nie czytamy
+        stream = io.BytesIO(b"tekst\n" * 5_000_000)
+        self.assertEqual(self.api.import_mbox(stream, 30_000_000)["error"]["code"], "error.not_mbox")
+        self.assertLess(stream.tell(), 11_000_000)
+        with self.assertRaises(AppError) as error:
+            self.api.import_mbox(stream, 10**13)
+        self.assertEqual(error.exception.code, "error.file_too_big")
 
     def test_one_job_at_a_time_and_stop(self):
         release = threading.Event()

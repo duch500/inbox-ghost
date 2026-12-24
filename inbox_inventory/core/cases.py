@@ -228,11 +228,12 @@ def set_contact(db, domain, channel, email="", url="", source="user", quality=""
     """Zapisuje kontakt firmy. Zmieniony adres traci zatwierdzenie."""
     store.company(db, domain)
     email, url = email.strip(), url.strip()
+    letters.check_line(url)
     if channel not in CHANNELS:
         raise AppError("error.bad_value")
     if channel == "email" and not letters.is_address(email):
         raise AppError("error.bad_address")
-    if url and (urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname):
+    if url and not _is_web_page(url):
         raise AppError("error.bad_url")
     if channel != "email":
         email = ""
@@ -244,6 +245,15 @@ def set_contact(db, domain, channel, email="", url="", source="user", quality=""
         " approved_email = CASE WHEN email = excluded.email THEN approved_email ELSE '' END",
         (domain, channel, email, url, source, date or store.now()[:10], quality),
     )
+
+
+def _is_web_page(url):
+    """Dopuszcza zwykły adres strony, bez javascript: i podobnych."""
+    try:
+        parts = urlsplit(url)
+        return len(url) <= 2000 and parts.scheme in ("http", "https") and bool(parts.hostname)
+    except ValueError:
+        return False
 
 
 def approve(db, base, domains, batch):

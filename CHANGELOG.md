@@ -1,5 +1,11 @@
 # Changelog / Lista zmian
 
+## 1.0.1
+
+- Limit pism na 24 godziny można zmienić (1-200), z ostrzeżeniem powyżej 40. / The 24-hour limit can be changed (1-200), with a warning above 40.
+- Jaśniejszy opis uprawnień Gmaila i szukania na stronach firm. / Clearer explanation of Gmail permissions and the website search.
+- Dokładniejsza kontrola liczb, tekstów i plików. / Stricter checks of numbers, texts and files.
+
 ## 1.0.0
 
 Pierwsza publiczna wersja: okno krok po kroku po polsku i angielsku, decyzje, adresy firm, pisma RODO, wysyłka ręczna lub przez Gmaila, śledzenie odpowiedzi.
