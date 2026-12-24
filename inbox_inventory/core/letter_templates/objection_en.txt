@@ -1,0 +1,14 @@
+Subject: Objection to direct marketing (Art. 21 GDPR)
+
+Dear Sir or Madam,
+
+Under Article 21(2) and (3) GDPR, I object to the processing of my personal data for direct marketing purposes, including profiling to the extent that it is related to such marketing. This objection concerns the data associated with the email address $email, from which I am sending this message. I also withdraw all marketing consents (Article 7(3) GDPR).
+
+Please also stop sending review requests, surveys and other messages that are not necessary to service my account or an order.
+$extra
+This is not a request to delete my account.
+
+Please confirm that the request has been carried out within one month of receipt (Article 12(3) GDPR).
+
+Kind regards,
+$full_name

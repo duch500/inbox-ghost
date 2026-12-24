@@ -1,0 +1,11 @@
+Temat: Brak odpowiedzi na żądanie dotyczące danych osobowych
+
+Dzień dobry,
+
+wysłałem(-am) do {firma} żądanie dotyczące danych przypisanych do adresu {email_konta}. Termin z art. 12 ust. 3 RODO minął, a nie otrzymałem(-am) odpowiedzi ani informacji o jego przedłużeniu.
+
+Proszę o wykonanie żądania w ciągu 7 dni. W przeciwnym razie złożę skargę do Prezesa Urzędu Ochrony Danych Osobowych (art. 77 RODO).
+
+Z poważaniem
+{imie_nazwisko}
+{data}

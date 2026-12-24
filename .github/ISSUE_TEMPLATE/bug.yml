@@ -1,0 +1,32 @@
+name: Błąd / Bug
+description: Coś nie działa / Something does not work
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Nie dołączaj** poczty, plików programu ani zrzutów ekranu z prawdziwymi firmami, adresami lub nazwiskiem. Zgłoszenia są publiczne.
+        **Do not attach** your mail, program files or screenshots with real companies, addresses or your name. Reports are public.
+  - type: textarea
+    id: what
+    attributes:
+      label: Co się stało i czego się spodziewasz? / What happened and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: message
+    attributes:
+      label: Treść komunikatu / Message shown
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Prywatność / Privacy
+      options:
+        - label: W zgłoszeniu nie ma moich danych. / This report does not contain my data.
+          required: true

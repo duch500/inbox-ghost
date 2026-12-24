@@ -1,0 +1,8 @@
+Subject: Reminder: $subject
+
+Dear Sir or Madam,
+
+On $sent_date I sent a GDPR request from this address ($email). The one-month deadline under Article 12(3) GDPR has passed and I have not received a confirmation. Please carry out the request and reply.
+
+Kind regards,
+$full_name

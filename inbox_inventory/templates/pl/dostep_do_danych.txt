@@ -1,0 +1,17 @@
+Temat: Dostęp do danych osobowych (art. 15 RODO)
+
+Dzień dobry,
+
+na podstawie art. 15 RODO proszę o potwierdzenie, czy przetwarzają Państwo moje dane (adres: {email_konta}), a jeżeli tak, o ich kopię (art. 15 ust. 3) oraz informacje o:
+1. celach przetwarzania i kategoriach danych;
+2. konkretnych odbiorcach, którym dane ujawniono lub zostaną ujawnione, w tym w państwach trzecich, i stosowanych zabezpieczeniach;
+3. okresie przechowywania lub kryteriach jego ustalania;
+4. źródle danych, jeżeli nie pochodzą ode mnie;
+5. zautomatyzowanym podejmowaniu decyzji i profilowaniu;
+6. przysługujących mi prawach, w tym prawie skargi do organu nadzorczego.
+
+Termin odpowiedzi to miesiąc od otrzymania wiadomości (art. 12 ust. 3 RODO).
+
+Z poważaniem
+{imie_nazwisko}
+{data}

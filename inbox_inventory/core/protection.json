@@ -1,0 +1,40 @@
+{
+  "opis": "Firmy, przy których łatwo stracić pieniądze, zakupy lub ważne dane. Lista ogólna, nie dotyczy konkretnej osoby. Sekcja words: fragmenty domeny. Sekcja names: całe słowa w nazwie.",
+  "words": {
+    "bank": ["bank"],
+    "insurer": ["ubezpiecz", "insurance", "insure"],
+    "office": ["urzad"],
+    "money": ["sklep", "shop", "store", "game", "wallet", "kantor", "crypto", "krypto", "casino", "invest", "broker"]
+  },
+  "names": {
+    "bank": ["bank", "banku"],
+    "insurer": ["ubezpieczenia", "ubezpieczyciel", "insurance"],
+    "office": ["urząd", "ministerstwo", "sąd", "government"],
+    "money": ["sklep", "shop", "store", "games", "gry", "pay", "wallet", "kantor", "casino", "bilety", "tickets"]
+  },
+  "suffixes": {
+    "office": ["gov.pl", "gov", "gov.uk", "gouv.fr", "europa.eu", "mil"]
+  },
+  "domains": {
+    "bank": ["pekao.com.pl", "pkobp.pl", "ing.pl", "ing.com", "santander.pl", "bnpparibas.pl", "credit-agricole.pl", "revolut.com", "wise.com", "paypal.com", "n26.com"],
+    "insurer": ["pzu.pl", "warta.pl", "ergohestia.pl", "allianz.pl", "allianz.com", "generali.pl", "uniqa.pl", "compensa.pl", "link4.pl", "axa.com"],
+    "office": ["zus.pl"]
+  },
+  "categories": {
+    "finance": "bank",
+    "insurance": "insurer",
+    "public body": "office",
+    "commerce": "money",
+    "entertainment": "money"
+  },
+  "mail_providers": [
+    ["gmail.com", "googlemail.com", "google.com", "google.pl"],
+    ["outlook.com", "hotmail.com", "live.com", "msn.com", "microsoft.com"],
+    ["icloud.com", "me.com", "mac.com", "apple.com"],
+    ["yahoo.com", "yahoo.pl", "ymail.com"],
+    ["proton.me", "protonmail.com", "pm.me"],
+    ["wp.pl", "o2.pl", "tlen.pl"],
+    ["onet.pl", "op.pl", "vp.pl", "onet.eu"],
+    ["interia.pl", "interia.eu", "poczta.fm"]
+  ]
+}

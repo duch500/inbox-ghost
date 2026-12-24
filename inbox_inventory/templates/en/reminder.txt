@@ -1,0 +1,11 @@
+Subject: No response to my data protection request
+
+Hello,
+
+I sent {firma} a request concerning the data linked to {email_konta}. The period under Art. 12(3) GDPR has passed and I have received neither a response nor notice of an extension.
+
+Please act on the request within 7 days. Otherwise I will lodge a complaint with a supervisory authority (Art. 77 GDPR).
+
+Regards
+{imie_nazwisko}
+{data}

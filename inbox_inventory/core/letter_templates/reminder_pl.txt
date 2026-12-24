@@ -1,0 +1,8 @@
+Subject: Ponaglenie: $subject
+
+Szanowni Państwo,
+
+dnia $sent_date z tego adresu ($email) został wysłany do Państwa wniosek na podstawie RODO. Termin na odpowiedź z art. 12 ust. 3 RODO minął, a potwierdzenie nie dotarło. Proszę o jego wykonanie i odpowiedź.
+
+Z poważaniem
+$full_name

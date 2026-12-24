@@ -1,0 +1,17 @@
+Subject: Subject access request (Art. 15 GDPR)
+
+Hello,
+
+under Art. 15 GDPR please confirm whether you process my personal data (email: {email_konta}) and, if so, provide a copy (Art. 15(3)) and information on:
+1. purposes of processing and categories of data;
+2. the specific recipients, including in third countries, and the safeguards applied;
+3. the retention period or the criteria used to set it;
+4. the source of the data, if not collected from me;
+5. automated decision-making and profiling;
+6. my rights, including the right to lodge a complaint with a supervisory authority.
+
+You have one month from receipt to respond (Art. 12(3) GDPR).
+
+Regards
+{imie_nazwisko}
+{data}

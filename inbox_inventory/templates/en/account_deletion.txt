@@ -1,0 +1,18 @@
+Subject: Account and personal data erasure (Art. 17 GDPR)
+
+Hello,
+
+please delete the account registered to {email_konta} at {firma}. I terminate the agreement under which it is provided.
+
+Under Art. 17(1) GDPR I request erasure of my personal data. The data are no longer necessary for the purposes for which they were collected (point (a)). I also withdraw all consents (Art. 7(3), Art. 17(1)(b)) and object to direct marketing, including profiling (Art. 21(2), Art. 17(1)(c)).
+
+Please also:
+1. notify recipients of my data about the erasure and tell me who they are (Art. 19);
+2. if you retain any data, state which, on what legal basis (Art. 17(3) or other law) and for how long;
+3. confirm completion in writing.
+
+You have one month from receipt to respond (Art. 12(3) GDPR).
+
+Regards
+{imie_nazwisko}
+{data}

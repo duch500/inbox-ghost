@@ -1,0 +1,16 @@
+Subject: Wniosek o usunięcie danych osobowych (art. 17 RODO)
+
+Szanowni Państwo,
+
+na podstawie art. 17 ust. 1 RODO wnoszę o usunięcie wszystkich moich danych osobowych powiązanych z adresem e-mail $email, z którego wysyłam tę wiadomość, w tym konta, jeśli istnieje.[[ Wniosek dotyczy również danych przetwarzanych poza kontem, np. z zamówień bez rejestracji, newsletterów, zgłoszeń, konkursów, rekrutacji i korespondencji. Jeśli nie znajdą Państwo konta, proszę o usunięcie pozostałych danych.]]
+
+Jednocześnie wycofuję wszystkie udzielone zgody (art. 7 ust. 3 RODO) i wnoszę sprzeciw wobec przetwarzania moich danych w celach marketingu bezpośredniego (art. 21 ust. 2 RODO).
+$extra
+Jeśli część danych muszą Państwo zachować na podstawie przepisów prawa, proszę o wskazanie ich zakresu, podstawy prawnej i okresu przechowywania.
+
+Proszę o powiadomienie odbiorców, którym ujawniono moje dane, o ich usunięciu (art. 19 RODO) oraz o potwierdzenie wykonania wniosku w terminie miesiąca od jego otrzymania (art. 12 ust. 3 RODO). Jeśli nie przetwarzają Państwo moich danych, proszę o taką informację.
+
+Piszę z adresu, którego dotyczy wniosek. Jeśli to nie wystarcza do potwierdzenia tożsamości, proszę o weryfikację linkiem lub kodem wysłanym na ten adres. Nie przesyłam skanów dokumentów.
+
+Z poważaniem
+$full_name

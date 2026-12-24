@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inbox-ghost"
+version = "1.0.0"
+description = "Find companies that hold your data in a Gmail export and send GDPR requests"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+dependencies = [
+    "keyring>=25,<26",
+    "certifi; sys_platform == 'darwin'",
+]
+
+[project.scripts]
+inbox-ghost = "inbox_inventory.__main__:entry"
+
+[tool.setuptools]
+packages = ["inbox_inventory", "inbox_inventory.core", "inbox_inventory.net", "inbox_inventory.window"]
+
+[tool.setuptools.package-data]
+inbox_inventory = ["rules.json", "report_template.html", "templates/*/*.txt"]
+"inbox_inventory.core" = ["*.json", "data/*.json", "letter_templates/*.txt"]
+"inbox_inventory.window" = ["*.html", "*.css", "*.js"]

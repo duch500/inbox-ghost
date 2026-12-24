@@ -1,0 +1,222 @@
+{
+  "weights": {
+    "closure": 100,
+    "registration": 90,
+    "password_reset": 80,
+    "login_alert": 80,
+    "login_code": 70,
+    "payment": 60,
+    "newsletter": 20,
+    "mail": 10
+  },
+  "reply_prefixes": ["re", "odp", "fwd", "fw", "pd"],
+  "spam_labels": ["Spam"],
+  "two_part_suffixes": [
+    "com.pl", "net.pl", "org.pl", "edu.pl", "gov.pl", "info.pl", "biz.pl", "waw.pl",
+    "co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "co.nz", "co.jp", "co.kr", "co.in",
+    "co.za", "co.il", "com.br", "com.mx", "com.tr", "com.ua", "com.cn", "com.hk", "com.sg"
+  ],
+  "free_mail_domains": [
+    "gmail.com", "googlemail.com", "wp.pl", "o2.pl", "onet.pl", "op.pl",
+    "vp.pl", "onet.eu", "interia.pl", "interia.eu", "poczta.fm", "gazeta.pl", "tlen.pl",
+    "go2.pl", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com", "yahoo.pl",
+    "icloud.com", "me.com", "aol.com", "gmx.com", "gmx.net", "gmx.de", "mail.com",
+    "proton.me", "protonmail.com"
+  ],
+  "phrases": {
+    "closure": {
+      "pl": [
+        "konto zostało usunięte",
+        "konto zostało trwale usunięte",
+        "konto zostało zamknięte",
+        "konto usunięte",
+        "konto zamknięte",
+        "usunęliśmy konto",
+        "usunęliśmy twoje konto",
+        "zamknęliśmy twoje konto",
+        "potwierdzenie usunięcia konta",
+        "potwierdzenie zamknięcia konta"
+      ],
+      "en": [
+        "account has been deleted",
+        "account has been permanently deleted",
+        "account has been closed",
+        "account was deleted",
+        "account was closed",
+        "account is now closed",
+        "account deleted",
+        "account closed",
+        "we deleted your account",
+        "we've deleted your account",
+        "we have deleted your account",
+        "account deletion confirmation",
+        "account deletion complete",
+        "account closure confirmation",
+        "confirmation of account deletion"
+      ]
+    },
+    "registration": {
+      "pl": [
+        "potwierdź rejestrację",
+        "potwierdzenie rejestracji",
+        "dziękujemy za rejestrację",
+        "dziękujemy za założenie konta",
+        "rejestracja konta",
+        "potwierdź adres e-mail",
+        "potwierdź swój adres e-mail",
+        "zweryfikuj adres e-mail",
+        "zweryfikuj swój adres e-mail",
+        "weryfikacja adresu e-mail",
+        "aktywacja konta",
+        "aktywuj konto",
+        "aktywuj swoje konto",
+        "konto zostało utworzone",
+        "konto zostało założone",
+        "konto zostało aktywowane"
+      ],
+      "en": [
+        "verify your email",
+        "verify email",
+        "confirm your email",
+        "email verification",
+        "verify your account",
+        "confirm your account",
+        "activate your account",
+        "account activation",
+        "account created",
+        "account has been created",
+        "thanks for registering",
+        "thank you for registering",
+        "thanks for signing up",
+        "thank you for signing up",
+        "complete your registration",
+        "confirm your registration"
+      ]
+    },
+    "password_reset": {
+      "pl": [
+        "reset hasła",
+        "resetowanie hasła",
+        "zresetuj hasło",
+        "zresetuj swoje hasło",
+        "ustaw nowe hasło",
+        "odzyskiwanie hasła",
+        "przypomnienie hasła",
+        "zmiana hasła",
+        "hasło zostało zmienione"
+      ],
+      "en": [
+        "password reset",
+        "reset password",
+        "reset your password",
+        "forgot your password",
+        "password changed",
+        "password was changed",
+        "password has been changed",
+        "password was reset",
+        "password has been reset"
+      ]
+    },
+    "login_alert": {
+      "pl": [
+        "nowe logowanie",
+        "logowanie z nowego urządzenia",
+        "logowanie na nowym urządzeniu",
+        "próba logowania",
+        "podejrzane logowanie",
+        "nietypowe logowanie",
+        "wykryto logowanie",
+        "alert bezpieczeństwa",
+        "alert dotyczący bezpieczeństwa"
+      ],
+      "en": [
+        "new login",
+        "new sign-in",
+        "new device login",
+        "login from a new",
+        "sign-in from a new",
+        "access from new",
+        "login attempt",
+        "sign-in attempt",
+        "unusual login",
+        "unusual sign-in",
+        "suspicious login",
+        "suspicious sign-in",
+        "security alert"
+      ]
+    },
+    "login_code": {
+      "pl": [
+        "kod weryfikacyjny",
+        "kod logowania",
+        "kod do logowania",
+        "kod jednorazowy",
+        "jednorazowy kod",
+        "hasło jednorazowe",
+        "kod autoryzacyjny",
+        "kod bezpieczeństwa",
+        "kod potwierdzający"
+      ],
+      "en": [
+        "verification code",
+        "security code",
+        "login code",
+        "sign-in code",
+        "one-time code",
+        "one-time password",
+        "one-time passcode",
+        "authentication code",
+        "confirmation code"
+      ]
+    },
+    "payment": {
+      "pl": [
+        "faktura",
+        "fakturę",
+        "twoje faktury",
+        "rachunek za",
+        "potwierdzenie płatności",
+        "potwierdzenie zapłaty",
+        "płatność przyjęta",
+        "płatność zakończona",
+        "otrzymaliśmy płatność",
+        "otrzymaliśmy twoją płatność",
+        "dziękujemy za płatność",
+        "dziękujemy za wpłatę",
+        "subskrypcja została odnowiona"
+      ],
+      "en": [
+        "invoice",
+        "payment received",
+        "payment confirmation",
+        "payment successful",
+        "payment receipt",
+        "your receipt",
+        "receipt for",
+        "receipt from",
+        "thank you for your payment",
+        "we received your payment",
+        "we've received your payment",
+        "subscription has been renewed"
+      ]
+    }
+  },
+  "exclude": {
+    "closure": [
+      "jeśli", "jeżeli", "zanim", "wymagane", "konto bankowe", "z grupy",
+      "if", "before", "required", "verify", "bank account", "linked account"
+    ],
+    "registration": [
+      "newsletter", "newslettera", "biuletyn", "biuletynu", "subskrypcję",
+      "webinar", "webinarium", "konferencja", "konferencję", "wydarzenie", "konkurs",
+      "event", "conference", "contest"
+    ],
+    "password_reset": ["porady", "how to", "tips"],
+    "login_alert": ["podatność", "cve", "vulnerability"],
+    "login_code": ["paczka", "paczki", "paczkę", "przesyłki", "odbioru", "parcel", "pickup"],
+    "payment": [
+      "nieudana", "odrzucona", "przypomnienie", "zaległa", "zwrot", "korekta", "szablon",
+      "failed", "declined", "reminder", "overdue", "refund", "template", "how to"
+    ]
+  }
+}

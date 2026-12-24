@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pl" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src '__SCRIPT_HASH__'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inwentaryzacja kont</title>
+<style>
+/* light-dark(jasny, ciemny): domyślnie decyduje system, przełącznik to zmienia. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f7f8, #15191c);
+  --panel: light-dark(#ffffff, #1e2428);
+  --text: light-dark(#1d2328, #e6eaed);
+  --muted: light-dark(#59636c, #a2adb5);
+  --line: light-dark(#d5dade, #39434a);
+  --accent: light-dark(#0b5f73, #6cc3d8);
+  --warn: light-dark(#9a3412, #fdba8c);
+  --warn-bg: light-dark(#fdeee3, #45281a);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; transition: background-color .25s, color .25s; }
+h1 { margin: 0 0 4px; font-size: 24px; }
+p { margin: 0 0 12px; max-width: 80ch; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.warning { color: var(--warn); }
+.notice { padding: 10px 12px; border-radius: 6px; background: var(--warn-bg); color: var(--warn); }
+input, select, textarea, button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+label > * { font-size: 15px; color: var(--text); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; }
+.switches { display: flex; gap: 10px; }
+
+/* Przełącznik: suwak przesuwa się pod aktywny napis. */
+.switch { position: relative; display: grid; grid-template-columns: 38px 38px; padding: 3px; border-radius: 999px; }
+.switch::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 38px; border-radius: 999px; background: var(--accent); transition: transform .25s ease; }
+.switch[aria-checked="true"]::before { transform: translateX(38px); }
+.switch span { position: relative; padding: 3px 0; font-size: 13px; font-weight: 600; text-align: center; transition: color .25s; }
+.switch[aria-checked="false"] span:first-child, .switch[aria-checked="true"] span:last-child { color: var(--bg); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 16px 0; }
+.search { width: 260px; max-width: 100%; }
+.table-box { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { white-space: nowrap; font-size: 13px; }
+th button { padding: 2px 4px; border: 0; background: none; font-weight: 600; }
+th[aria-sort="ascending"] button::after { content: " ↑"; }
+th[aria-sort="descending"] button::after { content: " ↓"; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.active { box-shadow: inset 4px 0 0 var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+tr:focus { outline: none; }
+tr.junk td:not(.decision) { opacity: .45; }
+td { overflow-wrap: anywhere; }
+td.nowrap { white-space: nowrap; }
+td.number { font-variant-numeric: tabular-nums; text-align: right; }
+.service { min-width: 170px; }
+.status { min-width: 140px; }
+.evidence { min-width: 200px; }
+.subscription { min-width: 130px; }
+/* isolate: tekst pisany od prawej do lewej nie przestawi sąsiednich napisów. */
+td div, td strong, .card strong, .card span { unicode-bidi: isolate; }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; min-width: 318px; }
+.choices button { padding: 5px 6px; white-space: nowrap; font-size: 13px; }
+.choices button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+
+.key { margin-right: 5px; opacity: .6; font-size: 11px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { margin-bottom: 12px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.card-title { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; overflow-wrap: anywhere; }
+.badge { padding: 1px 9px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 13px; }
+.card-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 10px 0; }
+.card-controls input:not([type="date"]) { width: 240px; max-width: 100%; }
+.preview { display: grid; gap: 8px; margin-top: 8px; }
+.preview textarea { height: 260px; resize: vertical; }
+summary { cursor: pointer; width: fit-content; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title"></h1>
+    <p id="intro" class="muted"></p>
+  </div>
+  <div class="switches">
+    <button id="language" class="switch" type="button" role="switch"><span>EN</span><span>PL</span></button>
+    <button id="theme" class="switch" type="button" role="switch"><span>☀</span><span>☾</span></button>
+  </div>
+</header>
+<p class="notice" data-text="Ten plik zawiera dane wrażliwe. Nie wysyłaj go i nie trzymaj w chmurze. Raport niczego nie wysyła."></p>
+
+<main id="report-view" hidden>
+  <div class="toolbar">
+    <button id="save" type="button" class="primary" data-text="Zapisz raport z decyzjami"></button>
+    <button id="load" type="button" data-text="Wczytaj decyzje z pliku"></button>
+    <input id="file" type="file" accept=".html" hidden>
+    <button id="actions" type="button"></button>
+    <button id="export" type="button" data-text="Eksportuj do CSV"></button>
+  </div>
+  <div class="toolbar">
+    <label><span data-text="Szukaj"></span><input id="search" class="search" type="search" autocomplete="off" spellcheck="false"></label>
+    <label><span data-text="Status"></span><select id="status"></select></label>
+    <label><span data-text="Decyzja"></span><select id="decision"></select></label>
+    <label><span data-text="Widoczne bez decyzji oznacz jako"></span><select id="bulk"></select></label>
+    <button id="bulk-apply" type="button"></button>
+    <button id="undo" type="button" data-text="Cofnij"></button>
+  </div>
+  <p id="counter" class="muted" role="status"></p>
+  <p class="small muted" data-text="Klawisze: 1–6 decyzja i przejście dalej, ↑ ↓ wybór serwisu, 0 usuwa decyzję, Z cofa ostatnią zmianę."></p>
+  <div class="table-box">
+    <table>
+      <thead><tr id="head"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="muted" data-text="Żadna domena nie pasuje do filtrów."></p>
+  </div>
+</main>
+
+<main id="actions-view" hidden>
+  <p class="muted" data-text="Wpisz dane raz, a trafią do wszystkich pism. Znikną po zamknięciu karty. Adres do kontaktu znajdź samodzielnie w polityce prywatności firmy, nie w mailu. Szablony nie są poradą prawną."></p>
+  <div class="fields">
+    <label><span data-text="Adres e-mail konta"></span><input id="email" autocomplete="off" spellcheck="false"></label>
+    <label><span data-text="Imię i nazwisko"></span><input id="person" autocomplete="off" spellcheck="false"></label>
+    <label><span data-text="Język pism"></span><select id="request-language"></select></label>
+    <label><span data-text="Data"></span><input id="date" autocomplete="off" spellcheck="false"></label>
+  </div>
+  <div class="toolbar">
+    <button id="save-actions" type="button" class="primary" data-text="Zapisz stan pism"></button>
+    <span id="actions-counter" class="muted" role="status"></span>
+  </div>
+  <p id="message" class="warning" role="status"></p>
+  <div id="cards"></div>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+// Dane z maili są niezaufane. Wstawiamy je tylko jako tekst (textContent, value).
+
+const dataText = document.getElementById("data").textContent;
+const data = JSON.parse(dataText);
+// Czysta strona, zanim skrypt cokolwiek do niej doda. Służy do zapisu kopii.
+const cleanPage = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+const JUNK = "śmieć";
+const DECISIONS = ["usuń", "ogranicz", "wypisz", "zostaw", "pomyłka", JUNK];
+// Te decyzje trafiają na listę pism. Obok: szablon wybrany na początku.
+const ACTIONS = { "usuń": "deletion", "ogranicz": "objection" };
+
+// Kluczem tłumaczenia jest tekst polski. Brak tłumaczenia pokaże polski.
+const ENGLISH = {
+  "Inwentaryzacja kont": "Account inventory",
+  "Pisma do wysłania": "Requests to send",
+  "Utworzono": "Created",
+  "To poszlaki z nagłówków maili, a nie dowód, że konto istnieje.": "These are clues from email headers, not proof that an account exists.",
+  "Decyzje z": "Decisions from",
+  "Ten plik zawiera dane wrażliwe. Nie wysyłaj go i nie trzymaj w chmurze. Raport niczego nie wysyła.": "This file contains sensitive data. Do not share it or keep it in the cloud. The report sends nothing.",
+  "Język: polski": "Language: Polish",
+  "Tryb ciemny": "Dark mode",
+  "Szukaj": "Search",
+  "domena, temat, ostrzeżenie": "domain, subject, warning",
+  "Wczytaj decyzje z pliku": "Load decisions from file",
+  "Wczytano serwisów": "Services loaded",
+  "Nie ma ich w tym raporcie": "Not in this report",
+  "To nie jest zapisany raport.": "This is not a saved report.",
+  "bez decyzji": "no decision",
+  "Widoczne bez decyzji oznacz jako": "Mark shown without decision as",
+  "Oznacz": "Mark",
+  "Cofnij": "Undo",
+  "Klawisze: 1–6 decyzja i przejście dalej, ↑ ↓ wybór serwisu, 0 usuwa decyzję, Z cofa ostatnią zmianę.": "Keys: 1–6 decide and move on, ↑ ↓ select a service, 0 clears the decision, Z undoes the last change.",
+  "Status": "Status",
+  "wszystkie": "all",
+  "Zapisz raport z decyzjami": "Save report with decisions",
+  "Utwórz pisma do wysłania": "Create requests to send",
+  "Eksportuj do CSV": "Export to CSV",
+  "Widoczne": "Shown",
+  "Decyzje": "Decisions",
+  "Niezapisane zmiany.": "Unsaved changes.",
+  "Żadna domena nie pasuje do filtrów.": "No domain matches the filters.",
+  "Serwis": "Service",
+  "Dowody": "Evidence",
+  "Pierwszy ślad": "First seen",
+  "Ostatni ślad": "Last seen",
+  "Maile": "Emails",
+  "Subskrypcja": "Subscription",
+  "Decyzja": "Decision",
+  "usuń": "delete",
+  "ogranicz": "limit",
+  "wypisz": "unsubscribe",
+  "zostaw": "keep",
+  "pomyłka": "mistake",
+  "śmieć": "junk",
+  "prawdopodobnie aktywne": "probably active",
+  "niepewne": "uncertain",
+  "tylko marketing lub korespondencja": "marketing or correspondence only",
+  "prawdopodobnie usunięte": "probably deleted",
+  "zamknięcie konta": "account closure",
+  "rejestracja lub weryfikacja adresu": "sign-up or address verification",
+  "reset hasła": "password reset",
+  "alert logowania": "login alert",
+  "kod logowania": "login code",
+  "faktura lub płatność": "invoice or payment",
+  "newsletter": "newsletter",
+  "zwykły mail": "regular email",
+  "płatności": "payments",
+  "ostatnia": "last",
+  "cykl": "cycle",
+  "miesięczny": "monthly",
+  "roczny": "yearly",
+  "nieregularny": "irregular",
+  "nieznany": "unknown",
+  "podejrzane": "suspicious",
+  "tylko spam": "spam only",
+  "nietypowe znaki w domenie": "unusual characters in domain",
+  "domena": "domain",
+  "nazwa nadawcy": "sender name",
+  "status": "status",
+  "typy dowodów": "evidence types",
+  "pierwszy ślad": "first seen",
+  "ostatni ślad": "last seen",
+  "liczba maili": "emails",
+  "subskrypcja": "subscription",
+  "ostrzeżenia": "warnings",
+  "przykładowy temat": "sample subject",
+  "decyzja": "decision",
+  "Wpisz dane raz, a trafią do wszystkich pism. Znikną po zamknięciu karty. Adres do kontaktu znajdź samodzielnie w polityce prywatności firmy, nie w mailu. Szablony nie są poradą prawną.": "Enter your details once and they will appear in every request. They disappear when you close the tab. Find the contact address yourself in the company's privacy policy, not in an email. The templates are not legal advice.",
+  "Adres e-mail konta": "Account email address",
+  "Imię i nazwisko": "Full name",
+  "Język pism": "Request language",
+  "polski": "Polish",
+  "angielski": "English",
+  "Data": "Date",
+  "Uzupełnij adres, imię i nazwisko oraz datę, zanim skopiujesz pismo.": "Fill in the address, full name and date before copying a request.",
+  "Sprawdź, czy to prawdziwa firma, zanim podasz jej swoje dane.": "Check that this is a real company before giving it your details.",
+  "Zapisz stan pism": "Save request status",
+  "Wysłane": "Sent",
+  "Po terminie": "Overdue",
+  "Data wysłania": "Date sent",
+  "Wysłane dziś": "Sent today",
+  "Termin odpowiedzi około": "Reply due around",
+  "Termin minął.": "The deadline has passed.",
+  "Przygotuj ponaglenie": "Prepare a reminder",
+  "Szablon": "Template",
+  "Firma": "Company",
+  "usunięcie konta i danych": "account and data deletion",
+  "sprzeciw wobec marketingu": "objection to marketing",
+  "dostęp do danych": "access to data",
+  "ponaglenie": "reminder",
+  "Kopiuj temat": "Copy subject",
+  "Kopiuj treść": "Copy text",
+  "Skopiowano": "Copied",
+  "Naciśnij Ctrl+C": "Press Ctrl+C",
+  "Podgląd": "Preview",
+  "Temat": "Subject",
+  "Treść": "Text",
+};
+
+const COLUMNS = [
+  ["Serwis", (a) => a.domain],
+  ["Status", (a) => data.statuses.indexOf(a.status)],
+  ["Dowody", (a) => evidenceText(a)],
+  ["Pierwszy ślad", (a) => a.first],
+  ["Ostatni ślad", (a) => a.last],
+  ["Maile", (a) => a.messages],
+  ["Subskrypcja", (a) => (a.subscription ? a.subscription.payments : 0)],
+  ["Decyzja", (a) => DECISIONS.indexOf(a.decision)],
+];
+
+const isActionsPage = data.page === "actions";
+const rowOf = new Map();
+const markOf = new Map();
+// Każdy wpis to lista zmian [serwis, poprzednia decyzja].
+const undoStack = [];
+let active = null;
+let refreshCards = [];
+let sortColumn = -1;
+let sortDirection = 1;
+let unsaved = false;
+
+// ---------- narzędzia ----------
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+function t(text) {
+  return data.language === "en" ? ENGLISH[text] || text : text;
+}
+
+// Tworzy element z tekstem. To jedyna droga danych do strony.
+function element(tag, text = "", className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+
+function button(text, action, className = "") {
+  const node = element("button", text, className);
+  node.type = "button";
+  node.addEventListener("click", action);
+  return node;
+}
+
+function labeled(text, field) {
+  const node = element("label");
+  node.append(element("span", text), field);
+  return node;
+}
+
+// Wypełnia listę wyboru parami [wartość, napis].
+function fillSelect(select, options, selected) {
+  select.replaceChildren(...options.map(([value, text]) => {
+    const node = element("option", text);
+    node.value = value;
+    return node;
+  }));
+  select.value = selected;
+}
+
+// ---------- teksty wiersza ----------
+
+function evidenceText(account) {
+  return account.evidence.map(t).join(", ");
+}
+
+function subscriptionText({ subscription }) {
+  if (!subscription) return "";
+  const { payments, last, cycle } = subscription;
+  return `${t("płatności")}: ${payments}, ${t("ostatnia")}: ${last}, ${t("cykl")}: ${t(cycle)}`;
+}
+
+// Ostrzeżenie to opis, czasem z liczbami: "podejrzane: 1/2".
+function warningText(warning) {
+  const [label, ...details] = warning.split(": ");
+  return [t(label), ...details].join(": ");
+}
+
+// ---------- tabela ----------
+
+function drawTable() {
+  const head = COLUMNS.map(([title], index) => {
+    const cell = element("th");
+    cell.append(button(t(title), () => sortBy(index)));
+    return cell;
+  });
+  byId("head").replaceChildren(...head);
+  rowOf.clear();
+  markOf.clear();
+  for (const account of data.accounts) {
+    rowOf.set(account, buildRow(account));
+  }
+  byId("rows").replaceChildren(...rowOf.values());
+  markSorting();
+}
+
+function buildRow(account) {
+  const row = element("tr");
+  const service = element("td", "", "service");
+  service.append(element("strong", account.domain), element("div", account.name, "small"));
+  for (const warning of account.warnings) {
+    service.append(element("div", "⚠ " + warningText(warning), "small warning"));
+  }
+  const evidence = element("td", "", "evidence");
+  evidence.append(element("div", evidenceText(account)));
+  evidence.append(element("div", account.subject, "small muted"));
+  const decision = element("td", "", "decision");
+  row.tabIndex = -1;
+  decision.append(buildChoices(account, row));
+  row.append(
+    service,
+    element("td", t(account.status), "status"),
+    evidence,
+    element("td", account.first, "nowrap"),
+    element("td", account.last, "nowrap"),
+    element("td", String(account.messages), "number"),
+    element("td", subscriptionText(account), "subscription"),
+    decision,
+  );
+  return row;
+}
+
+// Jeden przycisk na decyzję. Ponowne kliknięcie cofa wybór.
+function buildChoices(account, row) {
+  const group = element("div", "", "choices");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", t("Decyzja") + ": " + account.domain);
+  DECISIONS.forEach((name, index) => {
+    const choice = button("", () => {
+      setDecisions([account], account.decision === name ? "" : name);
+      // Bez przewijania: strona nie może uciekać spod kursora myszy.
+      setActive(nextAccount(account) || account);
+    });
+    choice.append(element("span", String(index + 1), "key"), t(name));
+    group.append(choice);
+  });
+  markOf.set(account, () => {
+    DECISIONS.forEach((name, index) => {
+      group.children[index].setAttribute("aria-pressed", String(account.decision === name));
+    });
+    row.classList.toggle("junk", account.decision === JUNK);
+  });
+  markOf.get(account)();
+  return group;
+}
+
+// ---------- decyzje ----------
+
+function setDecisions(accounts, decision) {
+  undoStack.push(accounts.map((account) => [account, account.decision]));
+  for (const account of accounts) {
+    account.decision = decision;
+    markOf.get(account)();
+  }
+  unsaved = true;
+  updateCounter();
+}
+
+function undo() {
+  const changes = undoStack.pop();
+  if (!changes) return;
+  for (const [account, decision] of changes) {
+    account.decision = decision;
+    markOf.get(account)();
+  }
+  unsaved = true;
+  applyFilters();
+  const [first] = changes[0];
+  if (!rowOf.get(first).hidden) goTo(first);
+}
+
+function visibleAccounts() {
+  return data.accounts.filter((account) => !rowOf.get(account).hidden);
+}
+
+// Tylko serwisy bez decyzji, żeby nie nadpisać wcześniejszej pracy.
+function bulkAccounts() {
+  return visibleAccounts().filter((account) => !account.decision);
+}
+
+function applyBulk() {
+  setDecisions(bulkAccounts(), byId("bulk").value);
+  applyFilters();
+}
+
+// ---------- klawiatura ----------
+
+// Następny widoczny serwis bez decyzji, a gdy takich nie ma: po prostu następny.
+function nextAccount(account) {
+  const visible = visibleAccounts();
+  const below = visible.slice(visible.indexOf(account) + 1);
+  return below.find((item) => !item.decision) || below[0];
+}
+
+function setActive(account) {
+  rowOf.get(active)?.classList.remove("active");
+  active = account;
+  rowOf.get(active)?.classList.add("active");
+}
+
+function goTo(account) {
+  setActive(account);
+  const row = rowOf.get(account);
+  row.focus({ preventScroll: true });
+  row.scrollIntoView({ block: "center" });
+}
+
+function resetActive() {
+  setActive(bulkAccounts()[0] || visibleAccounts()[0] || null);
+}
+
+function moveBy(step) {
+  const visible = visibleAccounts();
+  const target = visible[visible.indexOf(active) + step];
+  if (target) goTo(target);
+}
+
+function onKey(event) {
+  const typing = event.target.closest("input, select, textarea");
+  if (typing || event.ctrlKey || event.altKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (key === "z") {
+    undo();
+  } else if (!active) {
+    return;
+  } else if (key === "arrowdown") {
+    moveBy(1);
+  } else if (key === "arrowup") {
+    moveBy(-1);
+  } else if (key === "0") {
+    setDecisions([active], "");
+  } else if (/^[1-6]$/.test(key)) {
+    setDecisions([active], DECISIONS[key - 1]);
+    goTo(nextAccount(active) || active);
+  } else {
+    return;
+  }
+  event.preventDefault();
+}
+
+// ---------- sortowanie i filtry ----------
+
+function sortBy(index) {
+  sortDirection = sortColumn === index ? -sortDirection : 1;
+  sortColumn = index;
+  const value = COLUMNS[index][1];
+  data.accounts.sort((a, b) => sortDirection * compare(value(a), value(b)));
+  data.accounts.forEach((account) => byId("rows").append(rowOf.get(account)));
+  markSorting();
+  resetActive();
+}
+
+function markSorting() {
+  if (sortColumn === -1) return;
+  const cells = [...byId("head").children];
+  cells.forEach((cell) => cell.removeAttribute("aria-sort"));
+  cells[sortColumn].setAttribute("aria-sort", sortDirection === 1 ? "ascending" : "descending");
+}
+
+function compare(a, b) {
+  return typeof a === "number" ? a - b : a.localeCompare(b, data.language);
+}
+
+function drawFilters() {
+  const options = data.statuses.map((status) => {
+    const count = data.accounts.filter((a) => a.status === status).length;
+    return [status, `${t(status)} (${count})`];
+  });
+  fillSelect(byId("status"), [["", t("wszystkie")], ...options], byId("status").value);
+  const decisions = DECISIONS.map((name) => [name, t(name)]);
+  fillSelect(byId("decision"), [["", t("wszystkie")], ["none", t("bez decyzji")], ...decisions],
+             byId("decision").value);
+  fillSelect(byId("bulk"), decisions, byId("bulk").value || JUNK);
+}
+
+function searchText(account) {
+  const warnings = account.warnings.map(warningText);
+  return [account.domain, account.name, account.subject, ...warnings].join("\n").toLocaleLowerCase("pl");
+}
+
+// Po pojedynczej decyzji wiersz zostaje, żeby można było ją poprawić.
+// Filtr działa ponownie dopiero po zmianie filtra albo decyzji grupowej.
+function applyFilters() {
+  const text = byId("search").value.trim().toLocaleLowerCase("pl");
+  const status = byId("status").value;
+  const decision = byId("decision").value;
+  for (const [account, row] of rowOf) {
+    const statusFits = !status || account.status === status;
+    const decisionFits = !decision || (account.decision || "none") === decision;
+    row.hidden = !(statusFits && decisionFits && searchText(account).includes(text));
+  }
+  resetActive();
+  updateCounter();
+}
+
+function updateCounter() {
+  const visible = visibleAccounts().length;
+  const decided = data.accounts.filter((account) => account.decision).length;
+  const actions = accountsForActions().length;
+  const bulk = bulkAccounts().length;
+  byId("counter").textContent =
+    `${t("Widoczne")}: ${visible}/${rowOf.size}. ${t("Decyzje")}: ${decided}/${rowOf.size}.` +
+    (unsaved ? " " + t("Niezapisane zmiany.") : "");
+  byId("empty").hidden = visible > 0;
+  byId("actions").textContent = `${t("Utwórz pisma do wysłania")} (${actions})`;
+  byId("actions").disabled = actions === 0;
+  byId("bulk-apply").textContent = `${t("Oznacz")} (${bulk})`;
+  byId("bulk-apply").disabled = bulk === 0;
+  byId("undo").disabled = undoStack.length === 0;
+}
+
+// ---------- wczytanie decyzji ----------
+
+// Wyjmuje dane z zapisanego raportu lub pism. Skrypt z pliku nie jest uruchamiany.
+function readSavedAccounts(page) {
+  const start = '<script id="data" type="application/json">';
+  const from = page.indexOf(start) + start.length;
+  const accounts = JSON.parse(page.slice(from, page.indexOf("<", from))).accounts;
+  if (!Array.isArray(accounts)) throw new Error("accounts");
+  return accounts;
+}
+
+// Uzupełnia tylko puste pola: nowsze wybory z tego raportu mają pierwszeństwo.
+// Plik mógł zostać zmieniony, więc przyjmujemy tylko znane wartości.
+function mergeSaved(account, saved) {
+  if (DECISIONS.includes(saved.decision)) account.decision ||= saved.decision;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(saved.sent)) account.sent ||= saved.sent;
+  if (typeof saved.company === "string") account.company ??= saved.company;
+  if (data.templates.some((item) => item.key === saved.template)) account.template ??= saved.template;
+}
+
+async function loadDecisions() {
+  const [file] = byId("file").files;
+  byId("file").value = "";
+  if (!file) return;
+  let accounts;
+  try {
+    accounts = readSavedAccounts(await file.text());
+  } catch {
+    byId("counter").textContent = t("To nie jest zapisany raport.");
+    return;
+  }
+  const current = new Map(data.accounts.map((account) => [account.domain, account]));
+  const useful = accounts.filter((saved) => saved.decision);
+  const known = useful.filter((saved) => current.has(saved.domain));
+  known.forEach((saved) => mergeSaved(current.get(saved.domain), saved));
+  unsaved ||= known.length > 0;
+  // Cofanie sprzed wczytania przywróciłoby nieaktualny stan.
+  undoStack.length = 0;
+  markOf.forEach((mark) => mark());
+  applyFilters();
+  byId("counter").textContent += ` ${t("Wczytano serwisów")}: ${known.length}.` +
+    ` ${t("Nie ma ich w tym raporcie")}: ${useful.length - known.length}.`;
+}
+
+// ---------- zapis plików ----------
+
+// Plik powstaje w pamięci przeglądarki i trafia do folderu pobranych.
+function download(content, type, name) {
+  const link = element("a");
+  link.href = URL.createObjectURL(new Blob([content], { type }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+// Nowy plik to ta sama strona z innymi danymi. Tak jak safe_json w report.py
+// usuwamy z danych znak "<", żeby nie mogły zamknąć swojego znacznika.
+function pageWith(newData) {
+  const start = cleanPage.indexOf(dataText);
+  const json = JSON.stringify(newData).replaceAll("<", "\\u003c");
+  return cleanPage.slice(0, start) + json + cleanPage.slice(start + dataText.length);
+}
+
+// Zwraca czas lokalny jako [RRRR-MM-DD, GG, MM, SS].
+function currentTime() {
+  const now = new Date();
+  const two = (number) => String(number).padStart(2, "0");
+  const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  return [day, two(now.getHours()), two(now.getMinutes()), two(now.getSeconds())];
+}
+
+function saveReport() {
+  const [day, hour, minute, second] = currentTime();
+  data.saved = `${day} ${hour}:${minute}`;
+  download(pageWith(data), "text/html", `report-${day}-${hour}${minute}${second}.html`);
+  unsaved = false;
+  drawHeader();
+  updateCounter();
+}
+
+function accountsForActions() {
+  return data.accounts.filter((account) => account.decision in ACTIONS);
+}
+
+function createActions() {
+  const order = Object.keys(ACTIONS);
+  const accounts = accountsForActions().sort(
+    (a, b) => order.indexOf(a.decision) - order.indexOf(b.decision));
+  downloadActions(accounts);
+}
+
+function downloadActions(accounts) {
+  const [day, hour, minute, second] = currentTime();
+  const name = `report-pisma-${day}-${hour}${minute}${second}.html`;
+  download(pageWith({ ...data, page: "actions", accounts }), "text/html", name);
+}
+
+// Zapisuje daty wysłania, szablony i nazwy firm. Adresu i nazwiska nie zapisuje.
+function saveActions() {
+  downloadActions(data.accounts);
+  unsaved = false;
+  updateActionsCounter();
+}
+
+// To samo zabezpieczenie przed formułami co safe_cell w report.py.
+function safeCell(value) {
+  const text = String(value);
+  const risky = /^\s*[=+\-@＝＋－＠]|^[\t\r]/.test(text);
+  return '"' + ((risky ? "'" : "") + text).replaceAll('"', '""') + '"';
+}
+
+// Wszystkie serwisy oprócz śmieci, także te jeszcze bez decyzji.
+function accountsCsv() {
+  const header = ["domena", "nazwa nadawcy", "status", "typy dowodów", "pierwszy ślad",
+                  "ostatni ślad", "liczba maili", "subskrypcja", "ostrzeżenia",
+                  "przykładowy temat", "decyzja"].map(t);
+  const rows = data.accounts.filter((a) => a.decision !== JUNK).map((a) => [
+    a.domain, a.name, t(a.status), evidenceText(a), a.first, a.last, a.messages,
+    subscriptionText(a), a.warnings.map(warningText).join(", "), a.subject, t(a.decision)]);
+  return "\ufeff" + [header, ...rows].map((row) => row.map(safeCell).join(";") + "\r\n").join("");
+}
+
+// Nie oznacza decyzji jako zapisanych: raport nie umie wczytać CSV.
+function exportCsv() {
+  download(accountsCsv(), "text/csv", "decyzje.csv");
+}
+
+// ---------- pisma do wysłania ----------
+
+function drawCards() {
+  refreshCards = [];
+  // Najpierw sprawy po terminie, potem niewysłane, na końcu czekające.
+  const rank = (account) => (isOverdue(account) ? 0 : account.sent ? 2 : 1);
+  const accounts = [...data.accounts].sort((a, b) => rank(a) - rank(b));
+  byId("cards").replaceChildren(...accounts.map(buildCard));
+  updateCards();
+}
+
+function buildCard(account) {
+  // Wybory trzymamy w account, żeby przetrwały zmianę języka strony.
+  account.template ||= ACTIONS[account.decision];
+  account.company ??= account.name || account.domain;
+  const card = element("article", "", "card");
+  const title = element("div", "", "card-title");
+  title.append(element("strong", account.domain), element("span", account.name, "small"),
+               element("span", t(account.decision), "badge"));
+  card.append(title);
+  if (account.warnings.length) {
+    const text = account.warnings.map(warningText).join(", ");
+    card.append(element("div", `⚠ ${text}. ${t("Sprawdź, czy to prawdziwa firma, zanim podasz jej swoje dane.")}`, "small warning"));
+  }
+
+  const subject = readOnly("input");
+  const body = readOnly("textarea");
+  const preview = element("details");
+  const fields = element("div", "", "preview");
+  fields.append(labeled(t("Temat"), subject), labeled(t("Treść"), body));
+  preview.append(element("summary", t("Podgląd"), "small"), fields);
+
+  const refresh = () => {
+    const request = findRequest(account.template);
+    subject.value = fillTemplate(request.subject, account.company);
+    body.value = fillTemplate(request.body, account.company);
+  };
+  refreshCards.push(refresh);
+
+  const template = templateSelect(account, refresh);
+  const controls = element("div", "", "card-controls");
+  controls.append(
+    labeled(t("Szablon"), template),
+    labeled(t("Firma"), companyInput(account, refresh)),
+    button(t("Kopiuj temat"), (event) => copyField(event.target, subject, preview)),
+    button(t("Kopiuj treść"), (event) => copyField(event.target, body, preview), "primary"),
+  );
+  card.append(controls, buildSent(account, template), preview);
+  return card;
+}
+
+// Data wysłania i termin odpowiedzi. Po terminie proponuje ponaglenie.
+function buildSent(account, template) {
+  const box = element("div", "", "card-controls");
+  const date = element("input");
+  date.type = "date";
+  date.value = account.sent || "";
+  const deadline = element("span");
+  const reminder = button(t("Przygotuj ponaglenie"), () => {
+    template.value = "reminder";
+    template.dispatchEvent(new Event("change"));
+  });
+  const draw = () => {
+    const overdue = isOverdue(account);
+    deadline.textContent = account.sent
+      ? `${t("Termin odpowiedzi około")} ${addMonth(account.sent)}.` +
+        (overdue ? " " + t("Termin minął.") : "")
+      : "";
+    deadline.className = overdue ? "small warning" : "small muted";
+    reminder.hidden = !overdue;
+    updateActionsCounter();
+  };
+  const change = (value) => {
+    account.sent = value;
+    unsaved = true;
+    draw();
+  };
+  date.addEventListener("change", () => change(date.value));
+  const today = button(t("Wysłane dziś"), () => {
+    date.value = currentTime()[0];
+    change(date.value);
+  });
+  box.append(labeled(t("Data wysłania"), date), today, deadline, reminder);
+  draw();
+  return box;
+}
+
+// Miesiąc później, a gdy nie ma takiego dnia: ostatni dzień miesiąca.
+function addMonth(day) {
+  const [year, month, date] = day.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const result = new Date(Date.UTC(year, month, Math.min(date, lastDay)));
+  return result.toISOString().slice(0, 10);
+}
+
+function isOverdue(account) {
+  return Boolean(account.sent) && addMonth(account.sent) < currentTime()[0];
+}
+
+function updateActionsCounter() {
+  const sent = data.accounts.filter((account) => account.sent).length;
+  const overdue = data.accounts.filter(isOverdue).length;
+  byId("actions-counter").textContent =
+    `${t("Wysłane")}: ${sent}/${data.accounts.length}. ${t("Po terminie")}: ${overdue}.` +
+    (unsaved ? " " + t("Niezapisane zmiany.") : "");
+}
+
+function readOnly(tag) {
+  const field = element(tag);
+  field.readOnly = true;
+  field.spellcheck = false;
+  return field;
+}
+
+function templateSelect(account, refresh) {
+  const select = element("select");
+  fillSelect(select, data.templates.map((item) => [item.key, t(item.label)]), account.template);
+  select.addEventListener("change", () => {
+    account.template = select.value;
+    markUnsavedActions();
+    refresh();
+  });
+  return select;
+}
+
+function companyInput(account, refresh) {
+  const input = element("input");
+  input.value = account.company;
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.addEventListener("input", () => {
+    account.company = input.value;
+    markUnsavedActions();
+    refresh();
+  });
+  return input;
+}
+
+function markUnsavedActions() {
+  unsaved = true;
+  updateActionsCounter();
+}
+
+function findRequest(key) {
+  return data.templates.find((item) => item.key === key)[byId("request-language").value];
+}
+
+// Jeden przebieg: tekst wstawiony w pole nie jest ponownie przeszukiwany.
+// Puste pole zostaje w treści jako {nazwa}, żeby było widać brak.
+function fillTemplate(text, company) {
+  const values = {
+    "{firma}": company.trim(),
+    "{email_konta}": byId("email").value.trim(),
+    "{data}": byId("date").value.trim(),
+    "{imie_nazwisko}": byId("person").value.trim(),
+  };
+  return text.replace(/\{[a-z_]+\}/g, (name) => values[name] || name);
+}
+
+function fillDate() {
+  const locale = byId("request-language").value === "pl" ? "pl-PL" : "en-GB";
+  const options = { day: "numeric", month: "long", year: "numeric" };
+  byId("date").value = new Date().toLocaleDateString(locale, options);
+}
+
+function updateCards() {
+  refreshCards.forEach((refresh) => refresh());
+  const complete = ["email", "person", "date"].every((id) => byId(id).value.trim());
+  byId("message").textContent = complete
+    ? "" : t("Uzupełnij adres, imię i nazwisko oraz datę, zanim skopiujesz pismo.");
+}
+
+async function copyField(source, field, preview) {
+  const label = source.textContent;
+  source.disabled = true;
+  try {
+    await navigator.clipboard.writeText(field.value);
+    source.textContent = t("Skopiowano");
+  } catch {
+    preview.open = true;
+    field.focus();
+    field.select();
+    source.textContent = t("Naciśnij Ctrl+C");
+  }
+  setTimeout(() => {
+    source.textContent = label;
+    source.disabled = false;
+  }, 1500);
+}
+
+// ---------- język i motyw ----------
+
+function drawHeader() {
+  const title = t(isActionsPage ? "Pisma do wysłania" : "Inwentaryzacja kont");
+  document.title = title;
+  byId("title").textContent = title;
+  const intro = [`${t("Utworzono")} ${data.created}.`];
+  intro.push(t("To poszlaki z nagłówków maili, a nie dowód, że konto istnieje."));
+  if (data.saved) intro.push(`${t("Decyzje z")} ${data.saved}.`);
+  byId("intro").textContent = intro.join(" ");
+}
+
+function drawPage() {
+  document.documentElement.lang = data.language;
+  for (const node of document.querySelectorAll("[data-text]")) {
+    node.textContent = t(node.dataset.text);
+  }
+  byId("search").placeholder = t("domena, temat, ostrzeżenie");
+  byId("language").setAttribute("aria-checked", String(data.language === "pl"));
+  byId("language").setAttribute("aria-label", t("Język: polski"));
+  byId("theme").setAttribute("aria-label", t("Tryb ciemny"));
+  drawHeader();
+  if (isActionsPage) {
+    const selected = byId("request-language").value || data.language;
+    fillSelect(byId("request-language"), [["pl", t("polski")], ["en", t("angielski")]], selected);
+    drawCards();
+  } else {
+    drawFilters();
+    drawTable();
+    applyFilters();
+  }
+}
+
+function switchLanguage() {
+  data.language = data.language === "pl" ? "en" : "pl";
+  drawPage();
+}
+
+function isDark() {
+  if (data.theme) return data.theme === "dark";
+  return matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function drawTheme() {
+  if (data.theme) document.documentElement.dataset.theme = data.theme;
+  byId("theme").setAttribute("aria-checked", String(isDark()));
+}
+
+function switchTheme() {
+  data.theme = isDark() ? "light" : "dark";
+  drawTheme();
+}
+
+// ---------- start ----------
+
+function startReport() {
+  byId("report-view").hidden = false;
+  byId("search").addEventListener("input", applyFilters);
+  // Enter w polu i wybór z listy oddają klawiaturę tabeli.
+  byId("search").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") event.target.blur();
+  });
+  for (const id of ["status", "decision", "bulk"]) {
+    byId(id).addEventListener("change", (event) => event.target.blur());
+  }
+  byId("status").addEventListener("change", applyFilters);
+  byId("decision").addEventListener("change", applyFilters);
+  byId("bulk-apply").addEventListener("click", applyBulk);
+  byId("undo").addEventListener("click", undo);
+  byId("load").addEventListener("click", () => byId("file").click());
+  byId("file").addEventListener("change", loadDecisions);
+  document.addEventListener("keydown", onKey);
+  byId("save").addEventListener("click", saveReport);
+  byId("actions").addEventListener("click", createActions);
+  byId("export").addEventListener("click", exportCsv);
+}
+
+function startActions() {
+  byId("actions-view").hidden = false;
+  byId("save-actions").addEventListener("click", saveActions);
+  byId("request-language").addEventListener("change", fillDate);
+  byId("request-language").addEventListener("change", updateCards);
+  for (const id of ["email", "person", "date"]) {
+    byId(id).addEventListener("input", updateCards);
+  }
+}
+
+window.addEventListener("beforeunload", (event) => {
+  if (unsaved) event.preventDefault();
+});
+byId("language").addEventListener("click", switchLanguage);
+byId("theme").addEventListener("click", switchTheme);
+drawTheme();
+if (isActionsPage) {
+  startActions();
+  drawPage();
+  fillDate();
+  updateCards();
+} else {
+  startReport();
+  drawPage();
+}
+</script>
+</body>
+</html>

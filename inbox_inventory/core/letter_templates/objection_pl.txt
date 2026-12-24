@@ -1,0 +1,14 @@
+Subject: Sprzeciw wobec marketingu bezpośredniego (art. 21 RODO)
+
+Szanowni Państwo,
+
+na podstawie art. 21 ust. 2 i 3 RODO wnoszę sprzeciw wobec przetwarzania moich danych osobowych w celach marketingu bezpośredniego, w tym wobec profilowania w zakresie, w jakim jest związane z takim marketingiem. Sprzeciw dotyczy danych powiązanych z adresem e-mail $email, z którego wysyłam tę wiadomość. Wycofuję także wszystkie zgody marketingowe (art. 7 ust. 3 RODO).
+
+Proszę także o nieprzesyłanie próśb o opinię, ankiet i innych wiadomości, które nie są niezbędne do obsługi konta lub zamówienia.
+$extra
+To nie jest wniosek o usunięcie konta.
+
+Proszę o potwierdzenie wykonania wniosku w terminie miesiąca od jego otrzymania (art. 12 ust. 3 RODO).
+
+Z poważaniem
+$full_name

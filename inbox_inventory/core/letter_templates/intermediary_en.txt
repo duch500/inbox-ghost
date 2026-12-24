@@ -1,0 +1,14 @@
+Subject: Request for erasure of personal data (Art. 17 GDPR)
+
+Dear Sir or Madam,
+
+Under Article 17(1) GDPR, I request the deletion of the personal data associated with the email address $email, from which I am sending this message,[[ including any account, if one exists,]] insofar as you process it as a controller. I also withdraw all consents I have given in connection with this data (Article 7(3) GDPR).
+
+If you process this data on behalf of another organisation, please forward this request to it and let me know its name and its contact details for data protection matters.
+$extra
+Please confirm that the request has been carried out within one month of receipt (Article 12(3) GDPR). If you do not process any of my personal data, please let me know.
+
+I am writing from the email address this request concerns. If this is not sufficient to verify my identity, please confirm it with a link or code sent to this address. I will not send scans of identity documents.
+
+Kind regards,
+$full_name

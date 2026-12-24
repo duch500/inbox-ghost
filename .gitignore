@@ -1,0 +1,62 @@
+# Poczta i eksporty z Google
+*.mbox
+*.mbx
+*.eml
+*.msg
+*.pst
+*.zip
+*.tgz
+*.gz
+*.7z
+[Tt]akeout*/
+
+# Wyniki programu i pliki zapisane z raportu
+wyniki*/
+results*/
+*.csv
+*.xls
+*.xlsx
+*.ods
+~$*
+# Każdy HTML poza szablonem raportu i oknem programu
+*.html
+!/inbox_inventory/report_template.html
+!/inbox_inventory/window/index.html
+
+# Zrzuty ekranu i dokumenty mogą pokazywać dane
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.pdf
+*.docx
+# Zrzuty do README, tylko z trybu demo
+!/docs/img/*.png
+
+# Ustawienia lokalne i pliki tymczasowe
+.env*
+*.log
+*.tmp
+*.bak
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+
+# Notatki z pracy
+POSTEP.md
+
+# Instalacja i budowanie
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Dane programu i logowania
+*.db
+*.db-journal
+credentials*.json
+client_secret*.json
