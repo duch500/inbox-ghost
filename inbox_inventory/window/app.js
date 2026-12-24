@@ -3,7 +3,8 @@
 
 const csrf = document.querySelector("meta[name=csrf]").content;
 const byId = (id) => document.getElementById(id);
-const PAGE = 100;
+const PAGE = 200;
+const MAX_PAGE = 500000;
 const DECISIONS = ["delete", "limit", "keep", "junk"];
 const GOOGLE = "https://console.cloud.google.com";
 const WIZARD_LINKS = {
@@ -246,7 +247,10 @@ function heading(title, lead) {
 }
 
 function more(total) {
-  return total > shown && button(t("ui.more", { count: total - shown }), () => { shown += PAGE; render(); });
+  if (total <= shown) return null;
+  return el("div", { class: "row" },
+    button(t("ui.more", { count: Math.min(PAGE, total - shown) }), () => { shown += PAGE; render(); }, { "data-key": "more" }),
+    button(t("ui.show_all", { count: total }), () => { shown = total; render(); }, { "data-key": "show-all" }));
 }
 
 // Powitanie i podpowiedzi
@@ -384,10 +388,10 @@ function guideSend(ready, waiting) {
   }
   items.push({ text: t("guide.send.mode"), done: Boolean(mode), actions: [guideButton("send.mode_simple", setMode("simple")),
     button(t("send.mode_gmail"), setMode("gmail"), { "data-key": "guide-gmail" })] });
-  if (mode === "gmail") items.push(...guideGmail(ready));
+  if (mode === "gmail") items.push(...guideGmail(ready, written));
   if (mode === "simple") {
     const first = ready.find((item) => !item.letter);
-    items.push({ text: t("guide.send.manual", { count: ready.filter((item) => !item.letter).length }), done: !first && !waiting.length,
+    items.push({ text: t("guide.send.manual", { count: ready.filter((item) => !item.letter).length }), done: written && !first && !waiting.length,
       actions: first && guideButton("guide.send.manual_button", () => point(`gmail-first-${first.domain}`)) });
   }
   if (waiting.length) {
@@ -399,7 +403,7 @@ function guideSend(ready, waiting) {
   return guide(items);
 }
 
-function guideGmail(ready) {
+function guideGmail(ready, written) {
   const busy = { disabled: job.running };
   return [
     { text: t("guide.send.connect"), done: gmail.connected, actions: guideButton("send.connect_button", () => openWizard(1), busy) },
@@ -408,7 +412,7 @@ function guideGmail(ready) {
     { text: t("guide.send.trial"), done: state.trials > 0, actions: guideButton("send.trial_button", () => runJob("trial"),
       { disabled: job.running || !ready.length }) },
     { text: t("guide.send.unlock"), done: state.unlocked, actions: guideButton("send.unlock_button", () => point("word"), busy) },
-    { text: t("guide.send.go", { count: ready.length }), done: !ready.length, actions: guideButton("guide.send.go_button", () => point("limit"), busy) },
+    { text: t("guide.send.go", { count: ready.length }), done: written && !ready.length, actions: guideButton("guide.send.go_button", () => point("limit"), busy) },
   ];
 }
 
@@ -552,13 +556,21 @@ const SORTS = {
   name: () => 0,
 };
 
-function visible() {
-  const words = filters.search.toLowerCase().trim();
+function matching({ search, status, decision }) {
+  const words = search.toLowerCase().trim();
   return state.companies.filter((item) =>
     (!words || `${item.domain} ${item.name}`.toLowerCase().includes(words))
-    && (!filters.status || item.status === filters.status || (filters.status === "warned" && item.warnings.length))
-    && (!filters.decision || (item.decision || "none") === filters.decision),
-  ).sort((a, b) => SORTS[filters.sort](a, b) || a.domain.localeCompare(b.domain));
+    && (!status || item.status === status || (status === "warned" && item.warnings.length))
+    && (!decision || (item.decision || "none") === decision));
+}
+
+// Dopisuje do pozycji listy, ile firm pokaże po wybraniu, przy pozostałych filtrach.
+function withCounts(name, options) {
+  return options.map(([key, label]) => [key, `${label} (${matching({ ...filters, [name]: key }).length})`]);
+}
+
+function visible() {
+  return matching(filters).sort((a, b) => SORTS[filters.sort](a, b) || a.domain.localeCompare(b.domain));
 }
 
 function setFilter(name, value) {
@@ -584,10 +596,10 @@ function viewDecide() {
     el("div", { class: "bar" },
       el("div", { class: "row" }, search,
         el("label", {}, t("decide.status"), select(
-          all.concat(STATUS_ORDER.map((key) => [key, t(`status.${key}`)]), [["warned", t("filter.warned")]]),
+          withCounts("status", all.concat(STATUS_ORDER.map((key) => [key, t(`status.${key}`)]), [["warned", t("filter.warned")]])),
           filters.status, (value) => setFilter("status", value), { "data-key": "f-status" })),
         el("label", {}, t("decide.filter"), select(
-          all.concat([["none", t("decision.")]], DECISIONS.map((key) => [key, t(`decision.${key}`)])),
+          withCounts("decision", all.concat([["none", t("decision.")]], DECISIONS.map((key) => [key, t(`decision.${key}`)]))),
           filters.decision, (value) => setFilter("decision", value), { "data-key": "f-decision" })),
         el("label", {}, t("decide.sort"), select(
           Object.keys(SORTS).map((key) => [key, t(`sort.${key}`)]),
@@ -842,7 +854,9 @@ const setOptions = (item, options) => act("options", { domain: item.domain, opti
 async function approve(items, batch) {
   const addresses = Object.fromEntries(items.map((item) => [item.domain, item.contact.email]));
   await act("approve", { addresses, batch }, (result) => {
-    const count = Object.keys(result.skipped).length;
+    const reasons = Object.values(result.skipped);
+    if (!batch && reasons.length) return t("check.not_approved", { reason: t(`obstacle.${reasons[0]}`) });
+    const count = reasons.length;
     return t("check.approved", { count: result.done.length }) + (count ? ` ${t("check.skipped", { count })}` : "");
   });
 }
@@ -880,21 +894,52 @@ function letterText(letter) {
 
 function editAddress(item) {
   let channel = item.contact?.channel === "form" ? "form" : "email";
-  const email = el("input", { type: "email", value: item.contact?.email ?? "" });
+  const email = el("input", { type: "email", value: item.contact?.email ?? "", "data-key": "address-email" });
   const url = el("input", { type: "url", value: channel === "form" ? item.contact.url : "" });
-  const emailField = field(t("address.email"), email);
+  const emailPart = el("div", {}, pasteHelper(item, email), field(t("address.email"), email));
   const urlField = field(t("address.form_url"), url);
-  const show = () => { emailField.hidden = channel !== "email"; urlField.hidden = channel !== "form"; };
+  const save = async (thenApprove) => {
+    const data = { domain: item.domain, channel, email: channel === "email" ? email.value.trim() : "",
+      url: channel === "form" ? url.value : "" };
+    if (!(await act("contact", data, t("ui.saved")))) return;
+    closeDialog();
+    if (thenApprove) await approve([{ domain: item.domain, contact: { email: data.email } }], false);
+  };
+  // Zatwierdzenie sprawdza program: przy firmie wymagającej uwagi poprosi o potwierdzenie.
+  const both = button(t("address.save_approve"), () => save(true), { class: "main", "data-key": "address-approve" });
+  const show = () => {
+    emailPart.hidden = channel !== "email";
+    urlField.hidden = channel !== "form";
+    both.hidden = channel !== "email" || !state.settings.email || !state.settings.full_name;
+  };
   const picker = select([["email", t("address.by_email")], ["form", t("address.by_form")]], channel,
     (value) => { channel = value; show(); });
   show();
-  openDialog(t("address.title", { domain: item.domain }), siteLink(item), field(t("address.channel"), picker),
-    emailField, urlField,
-    buttons(button(t("ui.save"), async () => {
-      const data = { domain: item.domain, channel, email: channel === "email" ? email.value : "",
-        url: channel === "form" ? url.value : "" };
-      if (await act("contact", data, t("ui.saved"))) closeDialog();
-    }, { class: "main" })));
+  openDialog(t("address.title", { domain: item.domain }), field(t("address.channel"), picker),
+    emailPart, urlField, buttons(button(t("ui.save"), () => save(false), { "data-key": "address-save" }), both));
+}
+
+// Wyszukuje adresy we wklejonej polityce prywatności. Tekst zostaje na komputerze.
+function pasteHelper(item, email) {
+  const results = el("div", { role: "status" });
+  const text = el("textarea", { rows: 4, "data-key": "address-page", oninput: async () => {
+    const page = text.value.slice(0, MAX_PAGE);
+    if (!page.trim()) return results.replaceChildren();
+    try {
+      const { addresses } = await api("find_address", { domain: item.domain, page });
+      if (page !== text.value.slice(0, MAX_PAGE)) return; // W międzyczasie wklejono coś innego.
+      results.replaceChildren(el("p", {}, t(addresses.length ? "address.found" : "address.not_found")),
+        ...addresses.map((found) => el("p", { class: "name" },
+          button(found.email, () => { email.value = found.email; email.focus(); }, { "data-key": `use-${found.email}` }), " ",
+          found.privacy && el("span", { class: "tag good" }, t("address.near_privacy")))));
+    } catch (error) {
+      say(errorText(error));
+    }
+  } });
+  const search = `https://www.google.com/search?q=${encodeURIComponent(`${item.domain} ${t("address.search_words")}`)}`;
+  return [el("p", {}, t("address.how")),
+    el("div", { class: "row" }, siteLink(item), link(t("address.search"), search, { class: "button" })),
+    field(t("address.paste"), text), results];
 }
 
 function editOptions(item) {
@@ -964,7 +1009,9 @@ function gmailCard(ready) {
         { "data-key": "test", disabled: !gmail.connected || !tested || busy })),
     stage("trial", state.trials > 0 && t("send.trial_count", { count: state.trials }), el("p", {}, t("send.trial_text")),
       button(t("send.trial_button"), () => runJob("trial"), { "data-key": "trial",
-        disabled: !gmail.connected || !ready.some((item) => !item.letter) || !state.trial_room || busy })),
+        disabled: !gmail.connected || !ready.some((item) => !item.letter) || !state.trial_room || busy }),
+      !ready.length && !state.trials && el("p", {}, t("send.trial_nothing"), " ",
+        button(t("guide.next", { step: 3 }), () => go(3), { "data-key": "trial-back" }))),
     stage("unlock", state.unlocked && t("send.unlocked"), !state.unlocked && [el("p", {}, t("send.unlock_text")),
       el("form", { class: "row", onsubmit: (event) => { event.preventDefault(); act("unlock", { word: word.value }, t("send.unlocked")); } },
         word, el("button", { "data-key": "unlock", disabled: !state.trials }, t("send.unlock_button")))]),

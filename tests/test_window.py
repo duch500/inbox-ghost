@@ -206,6 +206,21 @@ class FlowTest(WindowCase):
         self.assertEqual(store.contact(self.db, "a.test")["email"], "iod@a.test")
         self.assertEqual(store.company(self.db, "a.test")["scope"], "")
 
+    def test_address_from_pasted_text(self):
+        self.add("a.test")
+        page = ("Kontakt: sklep@a.test " + "x " * 400 + "<b>Inspektor ochrony danych</b>: iod [at] a.test, "
+                "<script>alert(1)</script>")
+        found = self.ok("find_address", {"domain": "a.test", "page": page})["addresses"]
+        self.assertEqual(found[0], {"email": "iod@a.test", "privacy": True})
+        self.assertEqual({item["email"] for item in found}, {"iod@a.test", "sklep@a.test"})
+        self.assertEqual(self.ok("find_address", {"domain": "a.test", "page": "nic"})["addresses"], [])
+        for page in (None, 5, ["a"], "x" * 500_001):
+            self.assertEqual(self.post("find_address", {"domain": "a.test", "page": page})[0], 409)
+        started = time.monotonic()  # długi, złośliwy tekst nie zatrzymuje programu
+        for page in ("a@" * 250_000, "a." * 250_000, "[at] " * 100_000, "x@y." * 125_000):
+            self.ok("find_address", {"domain": "a.test", "page": page})
+        self.assertLess(time.monotonic() - started, 10)
+
     def test_deeply_nested_json(self):
         body = "[" * 200_000
         self.assertEqual(self.request("POST", "/api/state", body, **self.good_headers())[0], 400)

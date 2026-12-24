@@ -1,11 +1,13 @@
 """Działania okna. Każde wywołuje te same funkcje z core/ co wiersz poleceń."""
 
+import html
 import random
 import threading
 from datetime import datetime
 
 from inbox_inventory.core import cases, companies, importing, letters, paths, sending, store
 from inbox_inventory.core.errors import AppError
+from inbox_inventory.net import web
 
 SETTINGS = ("email", "full_name", "letter_language", "language", "theme", "web_lookup", "mode",
             "welcome", "guide", "daily_limit")
@@ -23,7 +25,7 @@ LOG_LIMIT = 200
 MAX_MBOX = 200 * 1024 ** 3
 # Jedyne pola, jakie przyjmuje okno, z typem i największą długością.
 TEXT_FIELDS = {"domain": 253, "channel": 20, "email": 254, "url": 2000, "how": 20, "kind": 20,
-               "what": 20, "word": 50, "text": 20_000}
+               "what": 20, "word": 50, "text": 20_000, "page": 500_000}
 FLAGS = ("batch", "add")
 MAX_ITEMS = 100_000
 
@@ -130,7 +132,7 @@ class Api:
             "state": self.state, "job": self.job_state, "settings": self.settings,
             "decide": self.decide, "contact": self.contact, "options": self.options,
             "approve": self.approve, "unapprove": self.unapprove, "preview": self.preview,
-            "protect": self.protect, "lookup": self.lookup, "update_base": self.update_base,
+            "protect": self.protect, "find_address": self.find_address, "lookup": self.lookup, "update_base": self.update_base,
             "gmail_status": self.gmail_status, "client_file": self.client_file,
             "login": self.login, "logout": self.logout, "test_letter": self.test_letter,
             "trial": self.trial, "unlock": self.unlock, "send": self.send,
@@ -313,6 +315,11 @@ class Api:
                 return result
         self.job.finish(action)
         return self.job.state()
+
+    def find_address(self, data):
+        """Szuka adresów w tekście wklejonym przez użytkownika. Nic nie zapisuje ani nie pobiera."""
+        found = web.find_addresses(html.escape(data["page"]), data["domain"])
+        return {"addresses": [{"email": email, "privacy": privacy} for email, privacy in found[:5]]}
 
     def lookup(self, _data):
         """Szuka adresów na stronach firm, tylko po włączeniu przez użytkownika."""

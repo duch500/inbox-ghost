@@ -122,7 +122,7 @@ Gdy skończysz, wybierz Ustawienia > „Odłącz Gmaila”.
 
 **Czy znajdzie wszystkie firmy?** Nie. Ocenia tematy maili i kilka innych informacji, więc część pominie.
 
-**Skąd zna adresy firm?** Z publicznej bazy [Datenanfragen](https://github.com/datenanfragen/data). Gdy adresu brakuje, możesz go wpisać albo pozwolić programowi poszukać go w polityce prywatności na stronie firmy. Firma widzi wtedy zwykłą wizytę z Twojego łącza, ale nie Twoje imię ani e-mail.
+**Skąd zna adresy firm?** Z publicznej bazy [Datenanfragen](https://github.com/datenanfragen/data). Gdy adresu brakuje, kliknij „Podaj adres” i wklej tekst polityki prywatności firmy: program znajdzie w nim adres na Twoim komputerze. Możesz też wpisać adres ręcznie albo pozwolić programowi poszukać go w polityce prywatności na stronie firmy. Firma widzi wtedy zwykłą wizytę z Twojego łącza, ale nie Twoje imię ani e-mail.
 
 **Czy działa bez internetu?** Wczytywanie poczty i decyzje tak. Internet jest potrzebny do wysyłania i szukania adresów. [Dokładna lista połączeń](docs/ADVANCED.pl.md#kiedy-i-z-czym-program-się-łączy).
 

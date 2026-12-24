@@ -122,7 +122,7 @@ When you finish, choose Settings > "Disconnect Gmail".
 
 **Will it find every company?** No. It looks at email subjects and a few other details, so it will miss some.
 
-**How does it know the companies' addresses?** From the public [Datenanfragen](https://github.com/datenanfragen/data) database. If an address is missing, you can enter it yourself or allow the program to look for it in the privacy policy on the company's website. The company then sees an ordinary visit from your internet connection, but not your name or email.
+**How does it know the companies' addresses?** From the public [Datenanfragen](https://github.com/datenanfragen/data) database. If an address is missing, click "Enter address" and paste the text of the company's privacy policy: the program finds the address in it on your computer. You can also type the address yourself or allow the program to look for it in the privacy policy on the company's website. The company then sees an ordinary visit from your internet connection, but not your name or email.
 
 **Does it work offline?** Loading mail and deciding do. Sending and searching for addresses need the internet. [Exact list of connections](docs/ADVANCED.md#when-and-where-the-program-connects).
 

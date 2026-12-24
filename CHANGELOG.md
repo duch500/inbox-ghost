@@ -1,5 +1,11 @@
 # Changelog / Lista zmian
 
+## 1.0.2
+
+- Szukanie adresu we wklejonej polityce prywatności oraz „Zapisz i zatwierdź”. / Finding an address in a pasted privacy policy, and "Save and approve".
+- Liczby firm przy filtrach, lista po 200 firm i „Pokaż wszystkie”. / Company counts in filters, 200 companies at a time and "Show all".
+- Podpowiedzi w kroku 4 wyjaśniają, dlaczego nie można utworzyć szkiców. / Step 4 tips explain why drafts cannot be created.
+
 ## 1.0.1
 
 - Limit pism na 24 godziny można zmienić (1-200), z ostrzeżeniem powyżej 40. / The 24-hour limit can be changed (1-200), with a warning above 40.

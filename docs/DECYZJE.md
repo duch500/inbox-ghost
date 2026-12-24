@@ -82,3 +82,5 @@ Przegląd potwierdził 14 błędów. Wszystkie naprawiono, a błędy w Pythonie 
 **Limit dobowy od 1 do 200, zalecany 40.** Gmail pozwala na 500 maili na dobę, razem ze zwykłą pocztą użytkownika (support.google.com/mail/answer/22839). 200 zostawia zapas, a powyżej 40 okno ostrzega i prosi o potwierdzenie.
 
 **Dane z okna są sprawdzane dwa razy:** w przeglądarce, żeby szybko podpowiedzieć poprawkę, i w programie, który nie ufa przeglądarce. Lista pól, ich typów i długości jest w `window/api.py`.
+
+**Adres z wklejonego tekstu zamiast podłączania AI.** Adresy e-mail da się znaleźć zwykłym wzorcem, a model językowy mógłby adres zmyślić i pismo z danymi trafiłoby do obcej osoby. Lokalny model wymagałby też osobnej instalacji. Wklejony tekst nie jest zapisywany ani wysyłany. „Zapisz i zatwierdź” korzysta z tych samych blokad co zwykłe zatwierdzenie.
