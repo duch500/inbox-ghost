@@ -44,6 +44,7 @@ CORE_MODULES = ALLOWED_MODULES | {
     "email.message",
     "fcntl",
     "functools",
+    "locale",
     "msvcrt",
     "os",
     "random",

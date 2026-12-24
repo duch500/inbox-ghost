@@ -15,6 +15,8 @@ from synthetic_mbox import sample_mbox
 class MainTest(unittest.TestCase):
     """Każdy test działa we własnym katalogu tymczasowym."""
 
+    language = "pl"
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -27,8 +29,17 @@ class MainTest(unittest.TestCase):
         stdout, stderr = io.StringIO(), io.StringIO()
         args = [str(self.mbox), "--out", str(self.out), "--my-address", my_address]
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-            code = main(args)
+            with mock.patch("inbox_inventory.__main__.system_language", return_value=self.language):
+                code = main(args)
         return code, stdout.getvalue(), stderr.getvalue()
+
+    def test_english_messages(self):
+        self.language = "en"
+        self.mbox.write_bytes(sample_mbox())
+        _, stdout, _ = self.run_main()
+        for text in ("Messages: 6", "ordinary email: 4", "probably active: ", "Saved: "):
+            self.assertIn(text, stdout)
+        self.assertNotRegex(stdout.replace(str(self.out), ""), "[ąćęłńóśźż]")
 
     def test_prints_counts_only_and_writes_only_to_out(self):
         self.mbox.write_bytes(sample_mbox())

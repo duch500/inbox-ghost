@@ -1,0 +1,9 @@
+
+  POLSKI
+  Uruchamiam inbox-ghost. Za chwilę otworzy się przeglądarka.
+  Nie zamykaj tego okna, dopóki pracujesz.
+
+  ENGLISH
+  Starting inbox-ghost. Your browser will open in a moment.
+  Do not close this window while you work.
+

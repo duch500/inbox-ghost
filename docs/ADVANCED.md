@@ -67,7 +67,7 @@ A separate part of the program, entirely offline:
 python -m inbox_inventory "C:\mail\file.mbox" --out results --my-address me@example.org
 ```
 
-`--out` is the results folder (it overwrites `accounts.csv` and `report.html`), and `--my-address` is your address, whose emails are skipped; it can be repeated. The report has its own templates and six decisions on keys `1`-`6`. You can edit phrases and domain lists in `inbox_inventory/rules.json`.
+`--out` is the results folder (it overwrites `accounts.csv` and `report.html`), and `--my-address` is your address, whose emails are skipped; it can be repeated. The CSV column names are in Polish: domain, sender name, status, types of evidence, first trace, last trace, number of emails, subscription, warnings, sample subject. The report has its own templates and six decisions on keys `1`-`6`. You can edit phrases and domain lists in `inbox_inventory/rules.json`.
 
 ## Development
 

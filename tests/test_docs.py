@@ -21,6 +21,27 @@ def anchor(title):
     return re.sub(r"[^\w\- ]", "", title.strip().lower()).replace(" ", "-")
 
 
+class StartFilesTest(unittest.TestCase):
+    """Pliki do dwukliku: oba języki i znaki, które system pokaże poprawnie."""
+
+    def test_messages_in_both_languages(self):
+        folder = ROOT / "inbox_inventory" / "start_messages"
+        messages = {file.stem: file.read_text(encoding="utf-8") for file in folder.glob("*.txt")}
+        for name, text in messages.items():
+            with self.subTest(name):
+                polish, english = text.split("ENGLISH")
+                self.assertIn("POLSKI", polish)
+                self.assertGreater(len(english.strip()), 40)
+        used = set()
+        for name in ("start-windows.bat", "start-macos.command"):
+            script = (ROOT / name).read_text(encoding="utf-8")
+            used |= set(re.findall(r"(\w+)\.txt", script)) - {"ready"}
+        self.assertEqual(used, set(messages))
+
+    def test_windows_file_is_plain_ascii(self):
+        self.assertTrue((ROOT / "start-windows.bat").read_bytes().isascii())
+
+
 class DocsTest(unittest.TestCase):
     """README czytają osoby nietechniczne, więc musi zgadzać się z oknem."""
 

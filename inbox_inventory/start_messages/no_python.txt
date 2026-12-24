@@ -1,0 +1,13 @@
+
+  POLSKI
+  Potrzebny jest Python 3.11 lub nowszy. To darmowy dodatek.
+  1. Pobierz go i zainstaluj: https://www.python.org/downloads/
+  2. Jeśli zobaczysz opcję "Add python.exe to PATH", zaznacz ją.
+  3. Uruchom ten plik ponownie.
+
+  ENGLISH
+  Python 3.11 or newer is needed. It is a free add-on.
+  1. Download and install it: https://www.python.org/downloads/
+  2. If you see the option "Add python.exe to PATH", select it.
+  3. Run this file again.
+

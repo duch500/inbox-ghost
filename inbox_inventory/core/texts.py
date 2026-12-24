@@ -1,6 +1,7 @@
 """Teksty programu po polsku i angielsku, wspólne dla okna i wiersza poleceń."""
 
 import json
+import locale
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,3 +24,9 @@ def text(key, language="pl", **params):
     for name, value in params.items():
         result = result.replace("{" + name + "}", str(value))
     return result
+
+
+def system_language():
+    """Zwraca "pl" na komputerze ustawionym po polsku, a na każdym innym "en"."""
+    name = locale.getlocale()[0] or ""
+    return "pl" if name.lower().startswith(("pl", "polish")) else "en"

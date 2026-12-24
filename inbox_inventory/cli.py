@@ -9,7 +9,7 @@ import sys
 import time
 
 from inbox_inventory import demo
-from inbox_inventory.core import cases, companies, importing, sending, store
+from inbox_inventory.core import cases, companies, importing, sending, store, texts
 from inbox_inventory.core.errors import AppError
 from inbox_inventory.core.paths import default_paths, delete_all
 from inbox_inventory.core.texts import all_texts, text
@@ -29,7 +29,7 @@ class Session:
         self.paths, self.services, self.args = paths, services, args
         self.base = companies.load(paths)
         with store.opened(paths) as db:
-            self.language = args.lang or store.get_setting(db, "language", "pl")
+            self.language = args.lang or store.get_setting(db, "language") or texts.system_language()
 
     def say(self, code, **params):
         """Wypisuje tekst w wybranym języku."""
@@ -328,7 +328,8 @@ def build_parser():
     add("unlock", unlock, "odblokuj wysyłkę / unlock sending").add_argument("word")
     command = add("send", send, "wyślij (domyślnie na sucho) / send (dry run by default)")
     command.add_argument("--really", action="store_true", help="naprawdę wyślij / really send")
-    command.add_argument("--limit", type=positive, metavar="N")
+    command.add_argument("--limit", type=positive, metavar="N",
+                         help="najwięcej pism / most letters to send")
     command = add("remind", remind, "ponaglenia jako szkice / reminders as drafts")
     command.add_argument("--create", action="store_true", help="utwórz szkice / create drafts")
     command = add("mark", mark, "oznacz stan pisma / mark a letter")
@@ -351,7 +352,7 @@ def main(argv=None, paths=None, services=None):
     args = build_parser().parse_args(argv)
     if args.command == "demo":
         return run_demo(args)
-    language = args.lang or "pl"
+    language = args.lang or texts.system_language()
     try:
         session = Session(paths or default_paths(), services or network.real(), args)
         language = session.language

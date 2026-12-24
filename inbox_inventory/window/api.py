@@ -5,7 +5,7 @@ import random
 import threading
 from datetime import datetime
 
-from inbox_inventory.core import cases, companies, importing, letters, paths, sending, store
+from inbox_inventory.core import cases, companies, importing, letters, paths, sending, store, texts
 from inbox_inventory.core.errors import AppError
 from inbox_inventory.net import web
 
@@ -398,7 +398,7 @@ class Api:
     def test_letter(self, _data):
         """Wysyła pismo próbne na adres użytkownika."""
         def action(job):
-            sending.send_test(job, store.get_setting(job.db, "language", "pl"))
+            sending.send_test(job, store.get_setting(job.db, "language") or texts.system_language())
             store.set_setting(job.db, "test_sent", store.now())
         return self._gmail_job("test", action)
 

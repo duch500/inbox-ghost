@@ -108,6 +108,7 @@ When you finish, choose Settings > "Disconnect Gmail".
 | What you see | What to do |
 |---|---|
 | "Python 3.11 or newer is needed" | Install Python (section 1), then start the program again. |
+| "Unpack the downloaded ZIP file first" | Close the window, right-click the ZIP file, choose "Extract All" and start the program from the new folder. |
 | "There are no emails in this file" or "This is a packed archive" | Unpack the downloaded archive and choose the `.mbox` file, not the `.zip`. |
 | "The program is not running" | The black window was closed. Start the program again; your decisions are saved. |
 | "The login has expired" | Step 4 > "Log in again". |

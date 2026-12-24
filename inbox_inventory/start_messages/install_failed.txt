@@ -1,0 +1,11 @@
+
+  POLSKI
+  Nie udało się pobrać dodatku. Program działa dalej, ale pisma wyślesz
+  tylko ręcznie. Aby spróbować ponownie, włącz internet i uruchom program
+  jeszcze raz.
+
+  ENGLISH
+  The add-on could not be downloaded. The program still works, but you can
+  only send letters by hand. To try again, connect to the internet and
+  start the program once more.
+

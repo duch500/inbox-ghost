@@ -1,5 +1,7 @@
 # Specyfikacja analizy i raportu HTML
 
+> **English:** Specification of the analysis and the HTML report, for developers. This document is in Polish; the user documentation in English starts in the [README](../README.md).
+
 > Ten dokument opisuje analizę MBOX i raport HTML. Okno, adresy i wysyłkę opisuje `DECYZJE.md`.
 
 ## Cel

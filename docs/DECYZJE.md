@@ -1,5 +1,7 @@
 # Decyzje techniczne
 
+> **English:** Technical decisions, for developers. This document is in Polish; the user documentation in English starts in the [README](../README.md).
+
 **Nazwa pakietu zostaje `inbox_inventory`.** Dzięki temu dotychczasowe polecenia działają. Program dla użytkownika nazywa się inbox-ghost.
 
 **Jedna baza SQLite w folderze danych systemu.** Jest w bibliotece standardowej, przetrwa przerwanie pracy i zapisuje każdą zmianę od razu.
@@ -84,3 +86,7 @@ Przegląd potwierdził 14 błędów. Wszystkie naprawiono, a błędy w Pythonie 
 **Dane z okna są sprawdzane dwa razy:** w przeglądarce, żeby szybko podpowiedzieć poprawkę, i w programie, który nie ufa przeglądarce. Lista pól, ich typów i długości jest w `window/api.py`.
 
 **Adres z wklejonego tekstu zamiast podłączania AI.** Adresy e-mail da się znaleźć zwykłym wzorcem, a model językowy mógłby adres zmyślić i pismo z danymi trafiłoby do obcej osoby. Lokalny model wymagałby też osobnej instalacji. Wklejony tekst nie jest zapisywany ani wysyłany. „Zapisz i zatwierdź” korzysta z tych samych blokad co zwykłe zatwierdzenie.
+
+**Teksty plików startowych są w `inbox_inventory/start_messages/`.** Windows i macOS pokazują te same teksty po polsku i angielsku. Plik `.bat` ma tylko znaki ASCII, bo `cmd` źle czyta w nim polskie litery. Wyjątkiem jest komunikat o nierozpakowanym archiwum: wtedy innych plików jeszcze nie ma.
+
+**Język czarnego okna:** `--lang`, potem wybór z okna programu, potem język systemu (polski albo angielski).

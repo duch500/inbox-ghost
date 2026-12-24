@@ -1,0 +1,9 @@
+
+  POLSKI
+  Program zakończył się błędem. Opis jest powyżej.
+  Naciśnij dowolny klawisz, aby zamknąć to okno.
+
+  ENGLISH
+  The program ended with an error. The details are above.
+  Press any key to close this window.
+

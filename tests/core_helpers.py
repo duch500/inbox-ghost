@@ -3,8 +3,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from inbox_inventory.core import cases, companies, sending, store
+from inbox_inventory.core import cases, companies, sending, store, texts
 from inbox_inventory.core.errors import DraftMissing
 from inbox_inventory.core.paths import Paths
 
@@ -62,6 +63,9 @@ class CoreCase(unittest.TestCase):
     """Każdy test ma własny folder danych. Bez sieci i bez Gmaila."""
 
     def setUp(self):
+        polish = mock.patch.object(texts, "system_language", return_value="pl")
+        polish.start()
+        self.addCleanup(polish.stop)
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.paths = Paths(Path(folder.name) / "dane")

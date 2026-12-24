@@ -1,5 +1,10 @@
 # Changelog / Lista zmian
 
+## 1.0.3
+
+- Czytelniejsze pliki startowe po polsku i angielsku, z podpowiedzią, gdy ZIP nie jest rozpakowany. / Clearer start files in Polish and English, with a tip when the ZIP is not unpacked.
+- Czarne okno i polecenie raportu używają języka systemu. / The black window and the report command use the system language.
+
 ## 1.0.2
 
 - Szukanie adresu we wklejonej polityce prywatności oraz „Zapisz i zatwierdź”. / Finding an address in a pasted privacy policy, and "Save and approve".

@@ -108,6 +108,7 @@ Gdy skończysz, wybierz Ustawienia > „Odłącz Gmaila”.
 | Co widzisz | Co zrobić |
 |---|---|
 | „Potrzebny jest Python 3.11 lub nowszy” | Zainstaluj Pythona (punkt 1), a potem uruchom program ponownie. |
+| „Najpierw rozpakuj pobrany plik ZIP” | Zamknij okno, kliknij plik ZIP prawym przyciskiem myszy, wybierz „Wyodrębnij wszystkie” i uruchom program z nowego folderu. |
 | „W pliku nie ma maili” albo „To jest spakowane archiwum” | Rozpakuj pobrane archiwum i wybierz plik `.mbox`, a nie `.zip`. |
 | „Program jest wyłączony” | Czarne okno zostało zamknięte. Uruchom program ponownie, Twoje decyzje są zapisane. |
 | „Logowanie wygasło” | Krok 4 > „Zaloguj ponownie”. |

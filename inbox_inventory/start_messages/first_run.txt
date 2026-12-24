@@ -1,0 +1,9 @@
+
+  POLSKI
+  Pierwsze uruchomienie: pobieram z internetu (pypi.org) mały dodatek,
+  który bezpiecznie przechowuje logowanie. Może to potrwać minutę.
+
+  ENGLISH
+  First run: downloading a small add-on from the internet (pypi.org)
+  that stores your login safely. This may take a minute.
+
