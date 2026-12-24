@@ -73,4 +73,3 @@ python -m inbox_inventory "C:\poczta\plik.mbox" --out wyniki --my-address ja@exa
 
 - Testy: `python -m unittest discover -s tests`. Nie łączą się z internetem i używają udawanego Gmaila.
 - Odświeżenie bazy firm: `python tools/build_companies.py <folder bazy> <data RRRR-MM-DD>`.
-- [Specyfikacja analizy i raportu](SPEC.md) i [decyzje techniczne](DECYZJE.md) są po polsku.

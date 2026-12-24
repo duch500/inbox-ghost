@@ -73,4 +73,3 @@ python -m inbox_inventory "C:\mail\file.mbox" --out results --my-address me@exam
 
 - Tests: `python -m unittest discover -s tests`. They do not connect to the internet and use a pretend Gmail.
 - Refreshing the company database: `python tools/build_companies.py <database folder> <date YYYY-MM-DD>`.
-- The [analysis and report specification](SPEC.md) and [technical decisions](DECYZJE.md) are in Polish.
