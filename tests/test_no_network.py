@@ -143,8 +143,12 @@ class NoNetworkTest(unittest.TestCase):
         self.assertEqual((result["messages"], events), (6, []))
 
     def test_analysis_does_not_load_network_code(self):
-        code = ("import sys, inbox_inventory.core.importing, inbox_inventory.__main__;"
-                "print([m for m in sys.modules if m.startswith('inbox_inventory.net')"
+        # W Pythonie 3.11 sama biblioteka email ładuje moduł socket (dla
+        # make_msgid, którego nie używamy). Liczy się to, co dokłada nasz kod.
+        # Bezpośredni import socket wykrywa test_source_uses_only_allowed_modules.
+        code = ("import sys, email.message, email.utils; before = set(sys.modules);"
+                "import inbox_inventory.core.importing, inbox_inventory.__main__;"
+                "print([m for m in set(sys.modules) - before if m.startswith('inbox_inventory.net')"
                 " or m in ('socket', 'ssl', 'http.client', 'urllib.request')])")
         result = subprocess.run([sys.executable, "-c", code], cwd=PACKAGE.parent,
                                 capture_output=True, text=True, check=True)
