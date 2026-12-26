@@ -131,6 +131,10 @@ Gdy skończysz, wybierz Ustawienia > „Odłącz Gmaila”.
 
 **Mogę najpierw popróbować?** Tak, jest [tryb demo](docs/ADVANCED.pl.md#tryb-demo) z wymyślonymi firmami.
 
+## Wesprzyj program
+
+inbox-ghost jest darmowy i taki zostanie. Jeśli Ci pomógł, możesz wesprzeć autora przez [GitHub Sponsors](https://github.com/sponsors/duch500). Przycisk „Wesprzyj na GitHubie” jest też w Ustawieniach. To dobrowolne i nie odblokowuje dodatkowych funkcji.
+
 ## Pomoc i bezpieczeństwo
 
 Znalazłeś(-aś) błąd? Załóż zgłoszenie w karcie **Issues**. Nie dołączaj swojej poczty ani zrzutów ekranu z prawdziwymi firmami. Problemy z bezpieczeństwem zgłaszaj według [SECURITY.md](SECURITY.md).

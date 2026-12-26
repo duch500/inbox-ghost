@@ -131,6 +131,10 @@ When you finish, choose Settings > "Disconnect Gmail".
 
 **Can I try it first?** Yes, there is a [demo mode](docs/ADVANCED.md#demo-mode) with made-up companies.
 
+## Support the program
+
+inbox-ghost is free and will stay free. If it helped you, you can support its author through [GitHub Sponsors](https://github.com/sponsors/duch500). You will also find the "Sponsor on GitHub" button in Settings. This is voluntary and unlocks no extra features.
+
 ## Help and security
 
 Found a bug? Open a report in the **Issues** tab. Do not attach your mail or screenshots with real companies. Report security problems as described in [SECURITY.md](SECURITY.md).

@@ -11,7 +11,8 @@ PAGES = ("README.md", "README.pl.md", "docs/ADVANCED.md", "docs/ADVANCED.pl.md",
          "THIRD_PARTY.md", "CHANGELOG.md")
 # Przyciski i komunikaty, o których mówi README.
 NAMES = ("send.mode_simple", "send.mode_gmail", "send.connect_button", "send.login_again",
-         "settings.logout", "settings.delete", "simple.sent", "track.replied", "track.bounced",
+         "settings.logout", "settings.delete", "settings.support_button", "simple.sent",
+         "track.replied", "track.bounced",
          "track.retry", "track.really_sent", "track.undo", "guide.title", "decision.delete",
          "decision.limit", "decision.keep", "decision.junk")
 

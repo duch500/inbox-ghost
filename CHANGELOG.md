@@ -1,5 +1,9 @@
 # Changelog / Lista zmian
 
+## 1.0.4
+
+- Dobrowolne wsparcie autora przez GitHub Sponsors: odnośnik w README i w Ustawieniach. / Voluntary support for the author through GitHub Sponsors: a link in the README and in Settings.
+
 ## 1.0.3
 
 - Czytelniejsze pliki startowe po polsku i angielsku, z podpowiedzią, gdy ZIP nie jest rozpakowany. / Clearer start files in Polish and English, with a tip when the ZIP is not unpacked.

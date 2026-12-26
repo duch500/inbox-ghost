@@ -15,6 +15,7 @@ const WIZARD_LINKS = {
   6: `${GOOGLE}/auth/scopes`,
   7: `${GOOGLE}/auth/clients`,
 };
+const SPONSOR = "https://github.com/sponsors/duch500";
 const MAX_MBOX = 200 * 1024 ** 3;
 const SCOPE = "https://www.googleapis.com/auth/gmail.compose";
 
@@ -1178,6 +1179,8 @@ function openSettings() {
     el("h3", {}, t("settings.delete")), el("p", { class: "muted name" }, t("settings.delete_text", { folder: state.data_folder })),
     button(t("settings.delete"), () => confirmDialog(t("settings.delete"), t("settings.delete_confirm"),
       t("settings.delete"), () => finish("delete_data"), true), { class: "danger" }),
+    el("h3", {}, t("settings.support")), el("p", { class: "muted" }, t("settings.support_text")),
+    link(t("settings.support_button"), SPONSOR, { class: "button" }),
     el("div", { class: "row end" }, button(t("settings.welcome"), () => { closeDialog(); act("settings", { welcome: "" }); }),
       button(t("settings.quit"), () => finish("quit")),
       button(t("ui.close"), closeDialog, { class: "main" })));
